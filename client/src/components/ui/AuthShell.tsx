@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo.webp";
 import { Link } from "react-router";
 
 export function AuthShell({

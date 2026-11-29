@@ -13,7 +13,7 @@ import {
     successToast,
 } from "../../../components/ui/CustomToasts";
 import { GeneralLoader } from "../../../utils/loader";
-import logo from '@/assets/logo.png';
+import logo from '@/assets/logo.webp';
 
 export function CreateWorkspace() {
     const [name, setName] = useState("");

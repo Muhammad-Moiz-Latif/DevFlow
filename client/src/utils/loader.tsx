@@ -1,4 +1,4 @@
-import loader from "./../assets/sync.png";
+import loader from "./../assets/sync.webp";
 
 export const GeneralLoader = ({ label }: { label: string }) => {
     return (

@@ -1,7 +1,7 @@
 // components/invitation-states/SignInRequiredState.tsx
 import { useEffect } from "react";
 import { LogIn, ArrowRight } from "lucide-react";
-import logo from "../../../../assets/logo.png";
+import logo from "../../../../assets/logo.webp";
 import { Link } from "react-router";
 
 type SignInRequiredStateProps = {

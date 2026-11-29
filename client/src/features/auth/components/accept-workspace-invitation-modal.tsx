@@ -12,7 +12,7 @@ import { Logout } from "../api/logout";
 import { NoAccountState } from "./invitations-states/NoAccountState";
 import { useAcceptInvite } from "../../members/query/useAcceptInvite";
 import { Loader2, Users, ArrowRight, X, Check, Mail, User, Calendar, Clock } from "lucide-react";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/logo.webp";
 import { Link } from "react-router";
 
 type InvitationDataType = {

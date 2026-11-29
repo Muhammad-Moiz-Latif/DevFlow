@@ -3,7 +3,7 @@ import { Logout } from "../../features/auth/api/logout";
 import { errorToast, successToast } from "../ui/CustomToasts";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuthStore } from "../../stores/auth-store";
-import logo from '../../assets/logo.png';
+import logo from '../../assets/logo.webp';
 import { useUserWorkspaces } from "../../features/workspace/query/useAllUserWorkspaces";
 import { ChevronLeft, LayoutDashboard, ListTodo, FolderKanban, Users, Bell, LogOut, ChevronRight, Plus } from "lucide-react";
 import { useCurrentWorkspace } from "../../features/workspace/query/useCurrentWorkspace";
