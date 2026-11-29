@@ -37,7 +37,7 @@ export const NoAccountState = ({ workspaceName, invitedEmail, onRedirect }: NoAc
 
                         {/* Invitation Card */}
                         <div className="border border-border bg-card overflow-hidden">
-                            <div className="h-9 border-b border-border bg-sidebar/40 flex items-center px-3.5 gap-2.5">
+                            <div className="h-9 border-b border-border bg-muted/40 flex items-center px-3.5 gap-2.5">
                                 <UserPlus className="size-3.5 text-emerald-500" strokeWidth={1.8} />
                                 <span className="text-[10px] font-mono tracking-wide text-muted-foreground/60 uppercase">
                                     Create Account
@@ -108,7 +108,7 @@ export const NoAccountState = ({ workspaceName, invitedEmail, onRedirect }: NoAc
             </div>
 
             {/* ───────── Right: Drafting panel ───────── */}
-            <div className="hidden lg:flex flex-1 border-l border-border bg-sidebar/40 relative overflow-hidden">
+            <div className="hidden lg:flex flex-1 border-l border-border bg-muted/40 relative overflow-hidden">
                 <div
                     className="absolute inset-0 opacity-[0.04]"
                     style={{

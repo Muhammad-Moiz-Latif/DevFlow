@@ -1,9 +1,10 @@
-import { useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { useCurrentWorkspace } from "../../workspace/query/useCurrentWorkspace";
 import { useAllProjects } from "../query/useAllProjects";
-import { Loader2, Plus, Layers, ArrowRight } from "lucide-react";
+import { Loader2, Plus, Layers, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CreateProjectModal } from "./createProject";
+import { StatusStation } from "../../../components/ui/badges";
 
 type ProjectType = {
     id: string;
@@ -19,291 +20,107 @@ type ProjectType = {
 
 export const ProjectPage = () => {
     const { workspaceSlug } = useParams();
-    const navigate = useNavigate();
     const { data: workspaceData, isPending } = useCurrentWorkspace(workspaceSlug!);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const { data: projectsData, isPending: pendingProjects } = useAllProjects(
-        workspaceData?.data?.id!
-    );
+    const { data: projectsData, isPending: pendingProjects } = useAllProjects(workspaceData?.data?.id!);
 
-    const { projects, activeCount, archivedCount, activeRate } = useMemo(() => {
-        if (!projectsData?.data) {
-            return { projects: [] as ProjectType[], activeCount: 0, archivedCount: 0, activeRate: 0 };
-        }
-
-        let active = 0;
-        let archived = 0;
-
-        projectsData.data.forEach((p: ProjectType) => {
-            if (p.status === "Active") active++;
-            else archived++;
-        });
-
-        const activeRate = projectsData.data.length > 0
-            ? Math.round((active / projectsData.data.length) * 100)
-            : 0;
-
-        return {
-            projects: projectsData.data as ProjectType[],
-            activeCount: active,
-            archivedCount: archived,
-            activeRate,
-        };
+    const { projects, activeCount, archivedCount } = useMemo(() => {
+        const list = (projectsData?.data ?? []) as ProjectType[];
+        const active = list.filter((p) => p.status === "Active").length;
+        return { projects: list, activeCount: active, archivedCount: list.length - active };
     }, [projectsData?.data]);
 
     if (isPending || pendingProjects || !workspaceData?.data) {
         return (
-            <div className="p-6 max-w-6xl mx-auto flex items-center justify-center min-h-[60vh]">
-                <div className="flex items-center gap-2.5 border border-border bg-card px-5 py-3">
-                    <Loader2 className="size-3.5 animate-spin text-primary" />
-                    <span className="text-[12px] font-mono tracking-wide text-muted-foreground">
-                        Loading projects…
-                    </span>
-                </div>
+            <div className="min-h-[60vh] flex items-center justify-center gap-2.5" role="status">
+                <Loader2 className="size-4 animate-spin text-primary" strokeWidth={1.8} />
+                <span className="text-[13px] text-muted-foreground">Loading projects</span>
             </div>
         );
     }
 
+    const canCreate = workspaceData.data.yourRole !== "VIEWER";
+
     return (
-        <div className="p-5 md:p-6 max-w-6xl mx-auto">
+        <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
             {isCreateModalOpen && (
-                <CreateProjectModal
-                    setIsCreateModalOpen={setIsCreateModalOpen}
-                    workspaceId={workspaceData.data.id}
-                />
+                <CreateProjectModal setIsCreateModalOpen={setIsCreateModalOpen} workspaceId={workspaceData.data.id} />
             )}
 
-            {/* ── Title block ── */}
-            <div className="relative mb-7 pb-5 border-b border-border">
-                <div className="absolute top-0 left-0 size-2 border-t border-l border-primary/40" />
-                <div className="absolute top-0 right-0 size-2 border-t border-r border-primary/40" />
+            <header className="flex items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">Projects</h1>
+                    <p className="mt-1 text-[14px] text-muted-foreground tabular-nums">
+                        {activeCount} active{archivedCount > 0 && <>, {archivedCount} archived</>}
+                    </p>
+                </div>
 
-                <div className="flex items-start justify-between gap-4 pr-2 pt-2">
-                    <div className="min-w-0">
-                        <div className="inline-flex items-center gap-3 mb-3 text-[10px] font-mono tracking-[0.14em] text-muted-foreground/55 uppercase">
-                            <span className="w-4 h-px bg-border" />
-                            Fig. 12 — Projects
-                            <span className="w-4 h-px bg-border" />
-                            <span className="text-muted-foreground/40">Workspace</span>
-                            <span className="w-px h-2.5 bg-border/50" />
-                            <span className="flex items-center gap-1.5 text-primary/70 normal-case tracking-wide">
-                                <span className="size-1 rounded-full bg-primary animate-pulse" />
-                                {projects.length} total
-                            </span>
-                        </div>
-
-                        <h1 className="text-[1.5rem] md:text-[1.65rem] font-semibold tracking-[-0.03em] leading-tight">
-                            Projects
-                        </h1>
-
-                        <p className="text-[13.5px] text-muted-foreground mt-1.5 leading-relaxed">
-                            <span className="text-foreground font-medium">{activeCount}</span>{" "}
-                            active
-                            {archivedCount > 0 && (
-                                <>
-                                    {" "}
-                                    ·{" "}
-                                    <span className="text-muted-foreground/80 font-medium">
-                                        {archivedCount} archived
-                                    </span>
-                                </>
-                            )}
-                        </p>
-                    </div>
-
-                    {/* Create button */}
+                {canCreate && (
                     <button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="group inline-flex items-center gap-2 h-9 px-4 border border-border/80 bg-card text-[12px] font-medium text-foreground/85 hover:border-border hover:bg-surface/40 transition-colors shrink-0"
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary text-primary-foreground text-[13px] font-semibold hover:brightness-110 transition shrink-0"
                     >
-                        <Plus
-                            className="size-3.5 text-muted-foreground/60 group-hover:text-foreground/80 transition-colors"
-                            strokeWidth={1.8}
-                        />
-                        <span>Create project</span>
+                        <Plus className="size-4" strokeWidth={2} />
+                        New project
                     </button>
-                </div>
-            </div>
+                )}
+            </header>
 
-            {/* ── Instrument strip ── */}
-            <div className="grid grid-cols-3 gap-px bg-border border border-border mb-6">
-                <StatCell label="Total" value={projects.length} hint="All" tone="primary" />
-                <DialCell value={activeRate} label="Active" total={projects.length} />
-                <StatCell label="Archived" value={archivedCount} hint="Stored" tone="done" />
-            </div>
-
-            {/* ── Project grid ── */}
             {projects.length > 0 ? (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <ul className="border border-border rounded-md bg-card divide-y divide-border">
                     {projects.map((project) => (
-                        <ProjectCard
-                            key={project.id}
-                            project={project}
-                            onClick={() => navigate(`${project.slug}`)}
-                        />
+                        <li key={project.id}>
+                            <ProjectRow project={project} />
+                        </li>
                     ))}
-                </div>
+                </ul>
             ) : (
-                <div className="flex flex-col items-center justify-center py-20 gap-1.5 border border-dashed border-border bg-sidebar/25">
-                    <Layers className="size-6 text-muted-foreground/25" strokeWidth={1.5} />
-                    <p className="text-[13px] text-muted-foreground/60 tracking-tight">
-                        No projects yet
-                    </p>
-                    <p className="text-[10px] font-mono text-muted-foreground/40 tracking-wide">
-                        Create your first project to get started
-                    </p>
-                    <button
-                        onClick={() => setIsCreateModalOpen(true)}
-                        className="mt-4 h-9 px-4 bg-primary text-primary-foreground text-[13px] font-medium hover:bg-primary/90 inline-flex items-center gap-1.5 transition-colors border border-primary/70"
-                    >
-                        <Plus className="size-3.5" strokeWidth={2} />
-                        Create project
-                    </button>
+                <div className="flex flex-col items-center justify-center py-20 gap-1.5 border border-dashed border-border rounded-md text-center px-4">
+                    <Layers className="size-6 text-muted-foreground" strokeWidth={1.5} />
+                    <p className="text-[14px] font-semibold text-foreground">No projects yet</p>
+                    <p className="text-[13px] text-muted-foreground">Projects hold the issues your team works on.</p>
+                    {canCreate && (
+                        <button
+                            onClick={() => setIsCreateModalOpen(true)}
+                            className="mt-4 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary text-primary-foreground text-[13px] font-semibold hover:brightness-110 transition"
+                        >
+                            <Plus className="size-4" strokeWidth={2} />
+                            Create the first project
+                        </button>
+                    )}
                 </div>
             )}
-
-            {/* ── Sheet footer ── */}
-            <div className="mt-6 flex items-center justify-between text-[9px] font-mono tracking-[0.12em] text-muted-foreground/30 uppercase border-t border-border/50 pt-3">
-                <span>Sheet 01 / 01</span>
-                <div className="flex items-center gap-2.5">
-                    <span>v2.0.1</span>
-                    <span className="w-px h-2 bg-border/40" />
-                    <span>devflow.app</span>
-                    <span className="w-px h-2 bg-border/40" />
-                    <span className="flex items-center gap-1.5">
-                        <span className="size-1 rounded-full bg-status-progress" />
-                        {activeCount} active
-                    </span>
-                </div>
-            </div>
         </div>
     );
 };
 
-/* ── Project card ── */
-function ProjectCard({
-    project,
-    onClick,
-}: {
-    project: ProjectType;
-    onClick: () => void;
-}) {
+function ProjectRow({ project }: { project: ProjectType }) {
     const isActive = project.status === "Active";
 
     return (
-        <article
-            onClick={onClick}
-            className={`group relative border bg-card overflow-hidden cursor-pointer hover:bg-surface/30 transition-colors ${isActive ? "border-border" : "border-dashed border-border/70"
-                }`}
+        <Link
+            to={project.slug}
+            className="group flex items-center gap-4 px-4 py-3.5 hover:bg-accent/60 transition-colors"
         >
-            {/* Header bar */}
-            <div className="h-8 border-b border-border bg-sidebar/40 flex items-center px-3.5 gap-2.5">
-                <span
-                    className={`size-1.5 rounded-full ${isActive ? "bg-status-progress" : "bg-muted-foreground/40"
-                        }`}
-                />
-                <span className="text-[10px] font-mono tracking-wide text-muted-foreground/60 uppercase">
-                    {isActive ? "Active" : "Archived"}
-                </span>
-                <span className="ml-auto text-[9px] font-mono text-muted-foreground/40 tracking-wide">
-                    {new Date(project.created_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "2-digit",
-                    })}
-                </span>
+            <span title={isActive ? "Active" : "Archived"}>
+                <StatusStation status={isActive ? "progress" : "done"} className="size-4" />
+                <span className="sr-only">{isActive ? "Active" : "Archived"}</span>
+            </span>
+
+            <div className="min-w-0 flex-1">
+                <h3 className={`text-[14px] font-semibold truncate ${isActive ? "text-foreground" : "text-muted-foreground"}`}>
+                    {project.name}
+                </h3>
+                <p className="text-[13px] text-muted-foreground truncate">
+                    {project.description || "No description"}
+                </p>
             </div>
 
-            {/* Body */}
-            <div className="p-3.5">
-                <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-[14px] font-semibold tracking-tight text-foreground/90 group-hover:text-foreground line-clamp-1 transition-colors">
-                        {project.name}
-                    </h3>
-                    <ArrowRight
-                        className="size-3.5 text-primary/50 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5"
-                        strokeWidth={2}
-                    />
-                </div>
+            <span className="hidden sm:block text-[13px] text-muted-foreground tabular-nums shrink-0">
+                Created {new Date(project.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+            </span>
 
-                {project.description ? (
-                    <p className="text-[12px] text-muted-foreground/70 mt-1.5 line-clamp-2 leading-relaxed">
-                        {project.description}
-                    </p>
-                ) : (
-                    <p className="text-[12px] text-muted-foreground/40 mt-1.5 italic">
-                        No description
-                    </p>
-                )}
-
-                <div className="mt-3 flex items-center gap-2">
-                    <span className="text-[9.5px] font-mono text-muted-foreground/50 tracking-wide">
-                        {project.slug}
-                    </span>
-                </div>
-            </div>
-        </article>
-    );
-}
-
-/* ── Stat cell ── */
-function StatCell({
-    label,
-    value,
-    hint,
-    tone,
-}: {
-    label: string;
-    value: number;
-    hint: string;
-    tone: "progress" | "urgent" | "done" | "primary";
-}) {
-    const toneClass = {
-        progress: "text-status-progress",
-        urgent: "text-priority-urgent",
-        done: "text-status-done",
-        primary: "text-primary",
-    }[tone];
-
-    return (
-        <div className="bg-background px-4 py-3.5 hover:bg-surface/25 transition-colors">
-            <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-mono tracking-[0.1em] text-muted-foreground/50 uppercase">
-                    {label}
-                </span>
-                <span className={`text-[10px] font-mono ${toneClass}`}>{hint}</span>
-            </div>
-            <div className="text-[1.4rem] font-semibold tracking-[-0.02em] tabular-nums">
-                {value}
-            </div>
-        </div>
-    );
-}
-
-/* ── Dial cell — same signature instrument as the Dashboard ── */
-function DialCell({ value, label, total }: { value: number; label: string; total: number }) {
-    return (
-        <div className="bg-background px-4 py-3.5 flex items-center gap-3 hover:bg-surface/25 transition-colors">
-            <div
-                className="relative size-10 shrink-0 rounded-full"
-                style={{
-                    background: `conic-gradient(oklch(0.72 0.20 290) ${value * 3.6}deg, oklch(1 0 0 / 0.08) 0deg)`,
-                }}
-            >
-                <div className="absolute inset-[3px] rounded-full bg-background flex items-center justify-center">
-                    <span className="text-[9px] font-mono font-semibold tabular-nums">
-                        {value}%
-                    </span>
-                </div>
-            </div>
-            <div className="min-w-0">
-                <span className="block text-[10px] font-mono tracking-[0.1em] text-muted-foreground/50 uppercase">
-                    {label}
-                </span>
-                <span className="block text-[10px] font-mono text-muted-foreground/60 mt-1">
-                    of {total} total
-                </span>
-            </div>
-        </div>
+            <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" strokeWidth={1.8} />
+        </Link>
     );
 }

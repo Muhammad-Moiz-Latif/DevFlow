@@ -159,28 +159,22 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
     return (
         <>
             <div
-                className={`fixed inset-0 bg-background/60 backdrop-blur-sm z-40 transition-opacity duration-300 ${isClosing ? 'opacity-0' : 'opacity-100'
+                className={`fixed inset-0 bg-background/60 z-40 transition-opacity duration-300 ${isClosing ? 'opacity-0' : 'opacity-100'
                     }`}
                 onClick={handleClose}
             />
-            <aside className={`fixed top-0 right-0 h-screen w-130 bg-card border-l border-border z-50 flex flex-col overflow-hidden transition-transform duration-300 ${isClosing ? 'translate-x-full' : 'translate-x-0'
+            <aside className={`fixed top-0 right-0 h-screen w-full sm:w-130 max-w-full bg-card border-l border-border z-50 flex flex-col overflow-hidden transition-transform duration-300 ${isClosing ? 'translate-x-full' : 'translate-x-0'
                 }`}>
                 {/* Title block — same language as board / activity panels */}
-                <div className="h-9 border-b border-border bg-sidebar/40 flex items-center px-3.5 gap-2.5 shrink-0">
-                    <span className="text-[10px] font-mono tracking-wide text-muted-foreground/60 uppercase">
-                        Issue
-                    </span>
-                    <span className="text-[10px] font-mono text-foreground/70">
-                        {displayIssue.id.slice(0, 8).toUpperCase()}
-                    </span>
-                    <span className="w-px h-2.5 bg-border" />
+                <div className="h-12 border-b border-border flex items-center px-4 gap-3 shrink-0">
+                    <span className="text-[13px] font-semibold text-foreground">Issue</span>
                     <StatusBadge status={statusMap[displayIssue.status] as "todo" | "progress" | "review" | "done"} />
 
                     <div className="ml-auto flex items-center gap-1">
-                        <button className="size-6 flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-surface/60 transition-colors">
+                        <button className="size-6 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/60 transition-colors">
                             <MoreHorizontal className="size-3.5" strokeWidth={1.8} />
                         </button>
-                        <button onClick={handleClose} className="size-6 flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-surface/60 transition-colors">
+                        <button onClick={handleClose} className="size-6 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/60 transition-colors">
                             <X className="size-3.5" strokeWidth={1.8} />
                         </button>
                     </div>
@@ -189,7 +183,7 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                 {/* Body */}
                 <div className="flex-1 overflow-y-auto scrollbar-thin">
                     <div className="px-5 py-5">
-                        <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em] leading-tight mb-2.5">
+                        <h2 className="text-[1.15rem] font-semibold leading-tight mb-2.5">
                             {displayIssue.title}
                         </h2>
                         <p className="text-[13px] text-muted-foreground leading-relaxed mb-5">
@@ -206,7 +200,7 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                     <PriorityBadge priority={displayIssue.priority.toLowerCase() as "urgent" | "high" | "medium" | "low"} />
                                     <button
                                         onClick={() => setShowPriorityMenu(!showPriorityMenu)}
-                                        className="h-7 px-2.5 border border-border/70 text-[10px] font-mono uppercase tracking-wide text-muted-foreground/70 hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
+                                        className="h-7 px-2.5 border border-border/70 text-[12px] text-muted-foreground hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
                                     >
                                         Change
                                     </button>
@@ -216,7 +210,7 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                                 <button
                                                     key={p}
                                                     onClick={() => handlePriorityChange(p)}
-                                                    className="w-full text-left px-3 py-2 text-[11px] font-mono tracking-wide hover:bg-surface/50 transition-colors flex items-center justify-between"
+                                                    className="w-full text-left px-3 py-2 text-[12px] hover:bg-surface/50 transition-colors flex items-center justify-between"
                                                 >
                                                     {p}
                                                     {displayIssue.priority === p && <Check className="size-3 text-primary" />}
@@ -230,11 +224,11 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                 <div className="flex justify-between items-center">
                                     <div className="flex items-center gap-1.5">
                                         <Avatar name={displayIssue.assignee?.name || "Unassigned"} size={20} />
-                                        <span className="text-foreground/85">{displayIssue.assignee?.name || "Unassigned"}</span>
+                                        <span className="text-foreground">{displayIssue.assignee?.name || "Unassigned"}</span>
                                     </div>
                                     <button
                                         onClick={() => setShowMembersDrawer(true)}
-                                        className="h-7 px-2.5 border border-border/70 text-[10px] font-mono uppercase tracking-wide text-muted-foreground/70 hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
+                                        className="h-7 px-2.5 border border-border/70 text-[12px] text-muted-foreground hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
                                     >
                                         {displayIssue.assignee ? "Reassign" : "Assign"}
                                     </button>
@@ -242,14 +236,14 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                             </Property>
                             <Property label="Due date">
                                 <div className="flex justify-between items-center relative">
-                                    <span className="inline-flex items-center gap-1.5 text-foreground/85">
-                                        <Calendar className="size-3.5 text-muted-foreground/60" strokeWidth={1.8} />
+                                    <span className="inline-flex items-center gap-1.5 text-foreground">
+                                        <Calendar className="size-3.5 text-muted-foreground" strokeWidth={1.8} />
                                         {displayIssue.dueDate ? formatFullDate(new Date(displayIssue.dueDate)) : "No due date"}
                                     </span>
                                     <div className="relative">
                                         <button
                                             onClick={() => setShowDatePicker(!showDatePicker)}
-                                            className="h-7 px-2.5 border border-border/70 text-[10px] font-mono uppercase tracking-wide text-muted-foreground/70 hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
+                                            className="h-7 px-2.5 border border-border/70 text-[12px] text-muted-foreground hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
                                         >
                                             Update
                                         </button>
@@ -271,7 +265,7 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                                             });
                                                             setShowDatePicker(false);
                                                         }}
-                                                        className="w-full mt-2 text-[10px] font-mono uppercase tracking-wide text-muted-foreground/60 hover:text-foreground py-1 transition-colors"
+                                                        className="w-full mt-2 text-[12px] text-muted-foreground hover:text-foreground py-1 transition-colors"
                                                     >
                                                         Clear due date
                                                     </button>
@@ -282,19 +276,19 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                 </div>
                             </Property>
                             <Property label="Labels">
-                                <span className="text-muted-foreground/50 italic text-[11px]">To be implemented</span>
+                                <span className="text-muted-foreground italic text-[12px]">To be implemented</span>
                             </Property>
                             <Property label="Created by">
                                 <div className="flex items-center gap-1.5">
                                     <Avatar name={displayIssue.creator?.name || "Unknown"} size={20} />
-                                    <span className="text-foreground/85">{displayIssue.creator?.name || "Unknown"}</span>
+                                    <span className="text-foreground">{displayIssue.creator?.name || "Unknown"}</span>
                                 </div>
                             </Property>
                         </div>
 
                         {/* Activity */}
                         <div className="mt-6">
-                            <h3 className="text-[10px] font-mono tracking-[0.12em] text-muted-foreground/50 uppercase mb-3">
+                            <h3 className="text-[12px] text-muted-foreground mb-3">
                                 Activity
                             </h3>
                             <div className="space-y-2.5 border-l border-border pl-4 ml-1.5">
@@ -319,10 +313,10 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
 
                         {/* Comments */}
                         <div className="mt-6">
-                            <h3 className="text-[10px] font-mono tracking-[0.12em] text-muted-foreground/50 uppercase mb-3">
+                            <h3 className="text-[12px] text-muted-foreground mb-3">
                                 Comments · 0
                             </h3>
-                            <p className="text-muted-foreground/40 italic text-[10px]">Comments feature to be implemented</p>
+                            <p className="text-muted-foreground italic text-[12px]">Comments feature to be implemented</p>
                         </div>
                     </div>
                 </div>
@@ -334,13 +328,13 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                             placeholder="Leave a comment..."
                             rows={2}
                             disabled
-                            className="w-full bg-transparent px-3 py-2 text-[13px] placeholder:text-muted-foreground/50 resize-none focus:outline-none disabled:opacity-50 cursor-not-allowed"
+                            className="w-full bg-transparent px-3 py-2 text-[13px] placeholder:text-muted-foreground resize-none focus:outline-none disabled:opacity-50 cursor-not-allowed"
                         />
                         <div className="flex items-center justify-between px-2 py-1.5 border-t border-border/70">
-                            <button disabled className="text-[10px] font-mono uppercase tracking-wide text-muted-foreground/50 inline-flex items-center gap-1 hover:text-foreground disabled:opacity-50 cursor-not-allowed">
+                            <button disabled className="text-[12px] text-muted-foreground inline-flex items-center gap-1 hover:text-foreground disabled:opacity-50 cursor-not-allowed">
                                 <Tag className="size-3" /> Mention
                             </button>
-                            <button disabled className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-primary text-primary-foreground text-[11px] font-medium hover:opacity-90 disabled:opacity-50 cursor-not-allowed">
+                            <button disabled className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-primary text-primary-foreground text-[12px] font-medium hover:opacity-90 disabled:opacity-50 cursor-not-allowed">
                                 Comment
                             </button>
                         </div>
@@ -352,18 +346,18 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
             {showMembersDrawer && (
                 <>
                     <div
-                        className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50 transition-opacity"
+                        className="fixed inset-0 bg-background/60 z-50 transition-opacity"
                         onClick={() => setShowMembersDrawer(false)}
                     />
                     <div className="fixed inset-0 z-50 flex items-end">
                         <div className="bg-card border-t border-border w-full max-h-96 overflow-y-auto shadow-lg">
-                            <div className="h-9 border-b border-border bg-sidebar/40 flex items-center px-3.5 sticky top-0">
-                                <span className="text-[10px] font-mono tracking-wide text-muted-foreground/60 uppercase">
+                            <div className="h-9 border-b border-border bg-muted/40 flex items-center px-3.5 sticky top-0">
+                                <span className="text-[12px] text-muted-foreground ">
                                     Assign member
                                 </span>
                                 <button
                                     onClick={() => setShowMembersDrawer(false)}
-                                    className="ml-auto size-6 flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-surface/60 transition-colors"
+                                    className="ml-auto size-6 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/60 transition-colors"
                                 >
                                     <X className="size-3.5" strokeWidth={1.8} />
                                 </button>
@@ -372,7 +366,7 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                 {displayIssue.assignee && (
                                     <button
                                         onClick={handleUnassign}
-                                        className="w-full flex items-center justify-between px-3 py-2 text-[12px] hover:bg-surface/50 transition-colors text-muted-foreground/70 hover:text-foreground"
+                                        className="w-full flex items-center justify-between px-3 py-2 text-[12px] hover:bg-surface/50 transition-colors text-muted-foreground hover:text-foreground"
                                     >
                                         Unassigned
                                     </button>
@@ -386,13 +380,13 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                         >
                                             <div className="flex items-center gap-2">
                                                 <Avatar name={member.user.name} size={20} />
-                                                <span className="text-foreground/85">{member.user.name}</span>
+                                                <span className="text-foreground">{member.user.name}</span>
                                             </div>
                                             {displayIssue.assignee?.id === member.user.id && <Check className="size-3 text-primary" />}
                                         </button>
                                     ))
                                 ) : (
-                                    <div className="px-3 py-2 text-[12px] text-muted-foreground/50">
+                                    <div className="px-3 py-2 text-[12px] text-muted-foreground">
                                         No members available
                                     </div>
                                 )}
@@ -408,7 +402,7 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
 function Property({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <div className="grid grid-cols-[90px_1fr] items-center">
-            <span className="text-[10px] font-mono tracking-[0.08em] text-muted-foreground/50 uppercase">
+            <span className="text-[12px] text-muted-foreground ">
                 {label}
             </span>
             <div>{children}</div>
@@ -418,10 +412,10 @@ function Property({ label, children }: { label: string; children: React.ReactNod
 
 function ActivityItem({ actor, action, time }: { actor: string; action: string; time: string }) {
     return (
-        <div className="relative text-[12px] text-muted-foreground/70">
+        <div className="relative text-[12px] text-muted-foreground">
             <span className="absolute -left-5.25 top-1.5 size-2 rounded-full bg-border ring-2 ring-card" />
-            <span className="text-foreground/85 font-medium">{actor}</span> {action}
-            <span className="text-muted-foreground/50"> · {time}</span>
+            <span className="text-foreground font-medium">{actor}</span> {action}
+            <span className="text-muted-foreground"> · {time}</span>
         </div>
     );
 }

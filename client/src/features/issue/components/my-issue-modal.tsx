@@ -108,12 +108,12 @@ export const MyIssuesModal = () => {
     const issueContainers = Array.from(groupedIssues.entries()).map(([projectName, issues]: [string, IssueCardIssue[]]) => (
         <section key={projectName} className="border border-border bg-card overflow-hidden">
             {/* Project header — same instrument-strip pattern as the Dashboard panels */}
-            <div className="h-9 border-b border-border bg-sidebar/40 flex items-center px-3.5 gap-2.5">
-                <Layers className="size-3.5 text-muted-foreground/50" strokeWidth={1.8} />
-                <span className="text-[10px] font-mono tracking-wide text-muted-foreground/60 uppercase">
+            <div className="h-9 border-b border-border bg-muted/40 flex items-center px-3.5 gap-2.5">
+                <Layers className="size-3.5 text-muted-foreground" strokeWidth={1.8} />
+                <span className="text-[12px] text-muted-foreground ">
                     {projectName}
                 </span>
-                <span className="text-[10px] font-mono text-foreground/70">
+                <span className="text-[12px] text-foreground">
                     {issues.length}
                 </span>
             </div>
@@ -132,7 +132,7 @@ export const MyIssuesModal = () => {
             <div className="w-full h-full flex justify-center items-center min-h-[60vh]">
                 <div className="flex items-center gap-2.5 border border-border bg-card px-5 py-3">
                     <Loader2 className="size-3.5 animate-spin text-primary" />
-                    <span className="text-[12px] font-mono tracking-wide text-muted-foreground">
+                    <span className="text-[12px] text-muted-foreground">
                         Loading your issues…
                     </span>
                 </div>
@@ -144,24 +144,11 @@ export const MyIssuesModal = () => {
         <div className="space-y-4 max-w-6xl mx-auto p-5 md:p-6">
             {/* ── Title block — matches Dashboard exactly ── */}
             <div className="relative mb-3 pb-5 border-b border-border">
-                <div className="absolute top-0 left-0 size-2 border-t border-l border-primary/40" />
-                <div className="absolute top-0 right-0 size-2 border-t border-r border-primary/40" />
 
                 <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
-                        <div className="inline-flex items-center gap-3 mb-3 text-[10px] font-mono tracking-[0.14em] text-muted-foreground/55 uppercase">
-                            <span className="w-4 h-px bg-border" />
-                            Fig. 11 — My Issues
-                            <span className="w-4 h-px bg-border" />
-                            <span className="text-muted-foreground/40">Inbox</span>
-                            <span className="w-px h-2.5 bg-border/50" />
-                            <span className="flex items-center gap-1.5 text-primary/70 normal-case tracking-wide">
-                                <span className="size-1 rounded-full bg-primary animate-pulse" />
-                                {filteredIssues.length} total
-                            </span>
-                        </div>
 
-                        <h1 className="text-[1.5rem] md:text-[1.65rem] font-semibold tracking-[-0.03em] leading-tight">
+                        <h1 className="text-[1.5rem] md:text-[1.65rem] font-semibold leading-tight">
                             My Issues
                         </h1>
                         <p className="text-[13.5px] text-muted-foreground mt-1.5 leading-relaxed">
@@ -174,7 +161,7 @@ export const MyIssuesModal = () => {
                             </span>{" "}
                             {groupedIssues.size === 1 ? "project" : "projects"}
                             {hasActiveFilters && (
-                                <span className="ml-2 text-[11px] font-mono text-muted-foreground/50">
+                                <span className="ml-2 text-[12px] text-muted-foreground">
                                     • {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
                                 </span>
                             )}
@@ -185,25 +172,25 @@ export const MyIssuesModal = () => {
                     <div className="relative">
                         <button
                             onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
-                            className="group inline-flex items-center gap-2 border border-border/80 bg-card px-3.5 h-9 text-[12px] font-medium text-foreground/80 transition-colors hover:border-border hover:bg-surface/40 shrink-0 relative"
+                            className="group inline-flex items-center gap-2 border border-border/80 bg-card px-3.5 h-9 text-[12px] font-medium text-foreground transition-colors hover:border-border hover:bg-surface/40 shrink-0 relative"
                         >
-                            <Filter className="size-3.5 text-muted-foreground/60 group-hover:text-foreground/80 transition-colors" strokeWidth={1.8} />
+                            <Filter className="size-3.5 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.8} />
                             <span>Filter</span>
                             {activeFilterCount > 0 && (
-                                <span className="absolute -top-1 -right-1 size-4 bg-primary rounded-full text-[8px] font-mono text-primary-foreground flex items-center justify-center">
+                                <span className="absolute -top-1 -right-1 size-4 bg-primary rounded-full text-[12px] text-primary-foreground flex items-center justify-center">
                                     {activeFilterCount}
                                 </span>
                             )}
-                            <ChevronDown className={`size-3 text-muted-foreground/50 transition-transform duration-200 ${isFilterDropdownOpen ? 'rotate-180' : ''}`} strokeWidth={1.8} />
+                            <ChevronDown className={`size-3 text-muted-foreground transition-transform duration-200 ${isFilterDropdownOpen ? 'rotate-180' : ''}`} strokeWidth={1.8} />
                         </button>
 
                         {/* Filter Dropdown Menu */}
                         {isFilterDropdownOpen && (
-                            <div className="absolute right-0 top-full mt-2 z-50 min-w-[260px] bg-surface/95 backdrop-blur-md border border-border/60 rounded-lg shadow-lg overflow-hidden">
+                            <div className="absolute right-0 top-full mt-2 z-50 min-w-[260px] bg-surface/95 border border-border/60 rounded-lg shadow-lg overflow-hidden">
                                 <div className="p-2 space-y-2 max-h-[360px] overflow-y-auto">
                                     {/* Priority group — multi-select checkboxes */}
                                     <div>
-                                        <div className="px-2 py-1.5 text-[9px] font-mono tracking-[0.1em] text-muted-foreground/40 uppercase flex items-center justify-between">
+                                        <div className="px-2 py-1.5 text-[12px] text-muted-foreground flex items-center justify-between">
                                             <span>Priority</span>
                                             {selectedPriorities.size > 0 && (
                                                 <button
@@ -221,7 +208,7 @@ export const MyIssuesModal = () => {
                                                     <button
                                                         key={priority}
                                                         onClick={() => togglePriority(priority)}
-                                                        className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[12px] transition-colors ${checked ? 'bg-primary/10 text-foreground' : 'text-muted-foreground/70 hover:text-foreground hover:bg-surface/40'}`}
+                                                        className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[12px] transition-colors ${checked ? 'bg-primary/10 text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-surface/40'}`}
                                                     >
                                                         <span className={`size-3.5 rounded border flex items-center justify-center shrink-0 transition-colors ${checked ? 'bg-primary border-primary' : 'border-border/70'}`}>
                                                             {checked && <span className="size-1.5 rounded-sm bg-primary-foreground" />}
@@ -237,7 +224,7 @@ export const MyIssuesModal = () => {
 
                                     {/* Status group — multi-select checkboxes */}
                                     <div>
-                                        <div className="px-2 py-1.5 text-[9px] font-mono tracking-[0.1em] text-muted-foreground/40 uppercase flex items-center justify-between">
+                                        <div className="px-2 py-1.5 text-[12px] text-muted-foreground flex items-center justify-between">
                                             <span>Status</span>
                                             {selectedStatuses.size > 0 && (
                                                 <button
@@ -255,7 +242,7 @@ export const MyIssuesModal = () => {
                                                     <button
                                                         key={status}
                                                         onClick={() => toggleStatus(status)}
-                                                        className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[12px] transition-colors capitalize ${checked ? 'bg-primary/10 text-foreground' : 'text-muted-foreground/70 hover:text-foreground hover:bg-surface/40'}`}
+                                                        className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[12px] transition-colors capitalize ${checked ? 'bg-primary/10 text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-surface/40'}`}
                                                     >
                                                         <span className={`size-3.5 rounded border flex items-center justify-center shrink-0 transition-colors ${checked ? 'bg-primary border-primary' : 'border-border/70'}`}>
                                                             {checked && <span className="size-1.5 rounded-sm bg-primary-foreground" />}
@@ -273,7 +260,7 @@ export const MyIssuesModal = () => {
                                     <button
                                         onClick={handleResetFilters}
                                         disabled={!hasActiveFilters}
-                                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-md text-[11px] text-muted-foreground/50 hover:text-foreground hover:bg-surface/40 transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground/50"
+                                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-md text-[12px] text-muted-foreground hover:text-foreground hover:bg-surface/40 transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                                     >
                                         <X className="size-3" strokeWidth={1.8} />
                                         <span>Reset all filters</span>
@@ -291,7 +278,7 @@ export const MyIssuesModal = () => {
                             <button
                                 key={chip.key}
                                 onClick={chip.onRemove}
-                                className="group inline-flex items-center gap-1.5 border border-border/60 bg-primary/5 px-2.5 h-6 rounded-full text-[10.5px] font-medium text-foreground/75 hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive transition-all"
+                                className="group inline-flex items-center gap-1.5 border border-border/60 bg-primary/5 px-2.5 h-6 rounded-full text-[12px] font-medium text-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive transition-all"
                             >
                                 <span>{chip.label}</span>
                                 <X className="size-2.5 opacity-50 group-hover:opacity-100 transition-opacity" strokeWidth={2} />
@@ -299,7 +286,7 @@ export const MyIssuesModal = () => {
                         ))}
                         <button
                             onClick={handleResetFilters}
-                            className="text-[10.5px] font-mono text-muted-foreground/50 hover:text-primary transition-colors ml-1"
+                            className="text-[12px] text-muted-foreground hover:text-primary transition-colors ml-1"
                         >
                             Clear all
                         </button>
@@ -313,49 +300,27 @@ export const MyIssuesModal = () => {
                     {issueContainers}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center py-20 gap-1.5 border border-dashed border-border bg-sidebar/25">
-                    <Layers className="size-6 text-muted-foreground/25" strokeWidth={1.5} />
-                    <p className="text-[13px] text-muted-foreground/60 tracking-tight">
+                <div className="flex flex-col items-center justify-center py-20 gap-1.5 border border-dashed border-border bg-muted/25">
+                    <Layers className="size-6 text-muted-foreground" strokeWidth={1.5} />
+                    <p className="text-[13px] text-muted-foreground tracking-tight">
                         {hasActiveFilters ? 'No issues match the current filters' : 'No issues assigned to you'}
                     </p>
                     {hasActiveFilters && (
                         <button
                             onClick={handleResetFilters}
-                            className="text-[10px] font-mono text-primary/70 hover:text-primary transition-colors"
+                            className="text-[12px] text-primary/70 hover:text-primary transition-colors"
                         >
                             Clear filters →
                         </button>
                     )}
                     {!hasActiveFilters && (
-                        <p className="text-[10px] font-mono text-muted-foreground/40 tracking-wide">
+                        <p className="text-[12px] text-muted-foreground ">
                             All clear
                         </p>
                     )}
                 </div>
             )}
 
-            {/* ── Sheet footer ── */}
-            <div className="mt-6 flex items-center justify-between text-[9px] font-mono tracking-[0.12em] text-muted-foreground/30 uppercase border-t border-border/50 pt-3">
-                <span>Sheet 01 / 01</span>
-                <div className="flex items-center gap-2.5">
-                    <span>v2.0.1</span>
-                    <span className="w-px h-2 bg-border/40" />
-                    <span>devflow.app</span>
-                    <span className="w-px h-2 bg-border/40" />
-                    <span className="flex items-center gap-1.5">
-                        <span className="size-1 rounded-full bg-status-done" />
-                        {filteredIssues.length} assigned
-                    </span>
-                    {hasActiveFilters && (
-                        <>
-                            <span className="w-px h-2 bg-border/40" />
-                            <span className="flex items-center gap-1.5 text-primary/60">
-                                filtered
-                            </span>
-                        </>
-                    )}
-                </div>
-            </div>
         </div>
     );
 };

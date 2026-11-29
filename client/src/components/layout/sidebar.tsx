@@ -10,7 +10,9 @@ import { useCurrentWorkspace } from "../../features/workspace/query/useCurrentWo
 import { useMyInfiniteNotifications } from "../../features/members/query/useMyInfiniteNotifications";
 import { WorkspaceDropDown } from "../ui/WorkspaceDropdown";
 
-export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean, setIsRetracted: Dispatch<SetStateAction<boolean>> }) => {
+export const Sidebar = ({ isRetracted: isRetractedPref, setIsRetracted, mobileOpen, onCloseMobile }: { isRetracted: boolean, setIsRetracted: Dispatch<SetStateAction<boolean>>, mobileOpen: boolean, onCloseMobile: () => void }) => {
+    // The icon-only rail is a desktop preference; the mobile drawer is always full width.
+    const isRetracted = isRetractedPref && !mobileOpen;
     const clearAuth = useAuthStore((state) => state.clearAuth);
     const { workspaceSlug } = useParams();
     const location = useLocation();
@@ -45,7 +47,15 @@ export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean,
 
     // The rail is always midnight enamel: the `dark` class scopes the dark tokens to this subtree in both themes.
     return (
-        <aside className={`dark h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border fixed z-40 flex flex-col transition-[width] ease-out duration-200 ${isRetracted ? "w-20" : "w-56"} overflow-y-auto`}>
+        <>
+        {/* Scrim behind the mobile drawer */}
+        {mobileOpen && (
+            <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={onCloseMobile} aria-hidden="true" />
+        )}
+        <aside
+            className={`dark h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border fixed z-50 md:z-40 flex flex-col transition-[width,transform] ease-out duration-200 w-64 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 ${isRetractedPref ? "md:w-20" : "md:w-56"} overflow-y-auto`}
+            aria-label="Main navigation"
+        >
             {/* Brand */}
             <div className="h-14 px-4 border-b border-sidebar-border flex items-center justify-between gap-2 shrink-0">
                 {!isRetracted && (
@@ -55,7 +65,7 @@ export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean,
                     </Link>
                 )}
                 <button
-                    onClick={() => setIsRetracted((prev) => !prev)}
+                    onClick={() => (mobileOpen ? onCloseMobile() : setIsRetracted((prev) => !prev))}
                     className={`size-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors shrink-0 ${isRetracted ? "mx-auto" : ""}`}
                     aria-label={isRetracted ? "Expand sidebar" : "Collapse sidebar"}
                     title={isRetracted ? "Expand sidebar" : "Collapse sidebar"}
@@ -78,7 +88,7 @@ export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean,
                     return (
                         <button
                             key={id}
-                            onClick={() => navigate(id)}
+                            onClick={() => { navigate(id); onCloseMobile(); }}
                             aria-current={isActive ? "page" : undefined}
                             className={`w-full flex items-center gap-3 px-3 h-9 rounded-md text-[13px] transition-colors relative ${isRetracted ? "justify-center" : ""} ${isActive
                                 ? "bg-sidebar-accent text-foreground font-semibold"
@@ -104,7 +114,7 @@ export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean,
 
                 <button
                     className={`w-full mt-2 flex items-center gap-3 px-3 h-9 rounded-md text-[13px] font-medium transition-colors border border-dashed border-sidebar-border text-muted-foreground hover:text-foreground hover:border-muted-foreground/60 ${isRetracted ? "justify-center" : ""}`}
-                    onClick={() => navigate('/create-workspace')}
+                    onClick={() => { navigate('/create-workspace'); onCloseMobile(); }}
                     title={isRetracted ? "New workspace" : undefined}
                 >
                     <Plus className="size-4 shrink-0" strokeWidth={1.8} />
@@ -124,5 +134,6 @@ export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean,
                 </button>
             </div>
         </aside>
+        </>
     );
 };

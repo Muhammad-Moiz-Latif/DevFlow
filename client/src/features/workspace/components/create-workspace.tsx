@@ -84,25 +84,6 @@ export function CreateWorkspace() {
                     }}
                 />
 
-                {/* technical grid */}
-                <div
-                    className="absolute inset-0 opacity-[0.018]"
-                    style={{
-                        backgroundImage: `
-                            linear-gradient(
-                                to right,
-                                currentColor 1px,
-                                transparent 1px
-                            ),
-                            linear-gradient(
-                                to bottom,
-                                currentColor 1px,
-                                transparent 1px
-                            )
-                        `,
-                        backgroundSize: "42px 42px",
-                    }}
-                />
             </div>
 
 
@@ -126,16 +107,15 @@ export function CreateWorkspace() {
                                 alt="DevFlow logo"
                                 className="size-8 object-contain"
                             />
-                            {/* registration mark */}
                             <span className="absolute -left-px -top-px size-1.5 border-l border-t border-primary/70" />
                         </div>
 
                         <div className="flex flex-col items-start">
-                            <span className="text-[13px] font-semibold tracking-[-0.02em] text-slate-100 flex items-baseline gap-[1px]">
-                                Dev<span className="font-mono text-[11px] font-medium text-primary">FLOW</span>
+                            <span className="text-[13px] font-semibold text-slate-100 flex items-baseline gap-[1px]">
+                                Dev<span className="text-[12px] font-medium text-primary">FLOW</span>
                             </span>
 
-                            <span className="text-[8px] font-mono uppercase tracking-[0.14em] text-muted-foreground/40">
+                            <span className="text-[12px] text-muted-foreground">
                                 Workspace
                             </span>
                         </div>
@@ -146,16 +126,15 @@ export function CreateWorkspace() {
                     <button
                         type="button"
                         onClick={() => navigate(-1)}
-                        className="
-                            group
+                        className="group
                             inline-flex
                             items-center
                             gap-2
-                            text-[10px]
-                            font-mono
-                            uppercase
-                            tracking-[0.12em]
-                            text-muted-foreground/50
+                            text-[12px]
+                            
+                            
+                            
+                            text-muted-foreground
                             transition-colors
                             hover:text-foreground
                         "
@@ -186,7 +165,7 @@ export function CreateWorkspace() {
 
                     <section className="max-w-xl">
 
-                        <div className="mb-6 flex items-center gap-3 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/45">
+                        <div className="mb-6 flex items-center gap-3 text-[12px] text-muted-foreground">
 
                             <span className="h-px w-6 bg-primary/60" />
 
@@ -205,24 +184,24 @@ export function CreateWorkspace() {
                                 strokeWidth={1.7}
                             />
 
-                            <span className="text-[9px] font-mono uppercase tracking-[0.14em] text-primary/75">
+                            <span className="text-[12px] text-primary/75">
                                 Welcome to DevFlow
                             </span>
                         </div>
 
 
-                        <h1 className="max-w-lg text-[2.7rem] font-semibold leading-[0.98] tracking-[-0.055em] md:text-[3.5rem]">
+                        <h1 className="max-w-lg text-[2.7rem] font-semibold leading-[0.98] md:text-[3.5rem]">
 
                             Give your team
                             <br />
 
-                            <span className="text-muted-foreground/65">
+                            <span className="text-muted-foreground">
                                 somewhere to build.
                             </span>
                         </h1>
 
 
-                        <p className="mt-6 max-w-md text-[13.5px] leading-7 text-muted-foreground/65">
+                        <p className="mt-6 max-w-md text-[13.5px] leading-7 text-muted-foreground">
                             Create a workspace where your team can
                             organize issues, projects, discussions, and
                             everything in between.
@@ -234,11 +213,11 @@ export function CreateWorkspace() {
 
                             <div className="border-r border-border/50 py-4 pr-5">
 
-                                <p className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/35">
+                                <p className="text-[12px] text-muted-foreground">
                                     Environment
                                 </p>
 
-                                <p className="mt-1.5 text-[11px] font-medium">
+                                <p className="mt-1.5 text-[12px] font-medium">
                                     Private workspace
                                 </p>
                             </div>
@@ -246,11 +225,11 @@ export function CreateWorkspace() {
 
                             <div className="py-4 pl-5">
 
-                                <p className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/35">
+                                <p className="text-[12px] text-muted-foreground">
                                     Access
                                 </p>
 
-                                <p className="mt-1.5 text-[11px] font-medium">
+                                <p className="mt-1.5 text-[12px] font-medium">
                                     Team controlled
                                 </p>
                             </div>
@@ -264,11 +243,6 @@ export function CreateWorkspace() {
 
                     <section className="relative">
 
-                        {/* Corner marks */}
-                        <div className="absolute -left-2 -top-2 size-4 border-l border-t border-primary/35" />
-                        <div className="absolute -right-2 -top-2 size-4 border-r border-t border-primary/35" />
-                        <div className="absolute -bottom-2 -left-2 size-4 border-b border-l border-primary/35" />
-                        <div className="absolute -bottom-2 -right-2 size-4 border-b border-r border-primary/35" />
 
 
                         <form
@@ -277,7 +251,6 @@ export function CreateWorkspace() {
                         >
 
                             {/* top line */}
-                            <div className="h-px w-full bg-linear-to-r from-primary/60 via-primary/20 to-transparent" />
 
 
                             {/* Form header */}
@@ -296,18 +269,18 @@ export function CreateWorkspace() {
                                         </div>
 
                                         <div>
-                                            <p className="text-[13px] font-semibold tracking-[-0.015em]">
+                                            <p className="text-[13px] font-semibold ">
                                                 New workspace
                                             </p>
 
-                                            <p className="mt-0.5 text-[10px] text-muted-foreground/50">
+                                            <p className="mt-0.5 text-[12px] text-muted-foreground">
                                                 Configure your team environment
                                             </p>
                                         </div>
                                     </div>
 
 
-                                    <span className="font-mono text-[9px] tracking-[0.14em] text-muted-foreground/60">
+                                    <span className="text-[12px] text-muted-foreground">
                                         SETUP
                                     </span>
                                 </div>
@@ -324,12 +297,12 @@ export function CreateWorkspace() {
 
                                         <label
                                             htmlFor="workspace-name"
-                                            className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground/55"
+                                            className="text-[12px] text-muted-foreground"
                                         >
                                             Workspace name
                                         </label>
 
-                                        <span className="text-[9px] font-mono text-muted-foreground/60">
+                                        <span className="text-[12px] text-muted-foreground">
                                             REQUIRED
                                         </span>
                                     </div>
@@ -345,15 +318,14 @@ export function CreateWorkspace() {
                                         }
                                         placeholder="Acme Corp"
                                         autoComplete="organization"
-                                        className="
-                                            h-11
+                                        className="h-11
                                             w-full
                                             border
                                             border-border/70
                                             bg-background/60
                                             px-3.5
                                             text-[13px]
-                                            placeholder:text-muted-foreground/30
+                                            placeholder:text-muted-foreground
                                             transition-all
                                             hover:border-border
                                             focus:border-primary/50
@@ -364,7 +336,7 @@ export function CreateWorkspace() {
                                         "
                                     />
 
-                                    <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground/35">
+                                    <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
                                         Choose the name your team will recognize.
                                     </p>
                                 </div>
@@ -377,13 +349,13 @@ export function CreateWorkspace() {
 
                                         <label
                                             htmlFor="workspace-slug"
-                                            className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground/55"
+                                            className="text-[12px] text-muted-foreground"
                                         >
                                             Workspace URL
                                         </label>
 
                                         <Link2
-                                            className="size-3 text-muted-foreground/60"
+                                            className="size-3 text-muted-foreground"
                                             strokeWidth={1.7}
                                         />
                                     </div>
@@ -391,7 +363,7 @@ export function CreateWorkspace() {
 
                                     <div className="flex h-11 border border-border/70 bg-background/60 transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10">
 
-                                        <span className="flex shrink-0 items-center border-r border-border/60 bg-sidebar/30 px-3 text-[10px] font-mono text-muted-foreground/45">
+                                        <span className="flex shrink-0 items-center border-r border-border/60 bg-muted/30 px-3 text-[12px] text-muted-foreground">
                                             devflow.app/w/
                                         </span>
 
@@ -410,32 +382,31 @@ export function CreateWorkspace() {
                                             }
                                             placeholder="acme"
                                             autoComplete="off"
-                                            className="
-                                                min-w-0
+                                            className="min-w-0
                                                 flex-1
                                                 bg-transparent
                                                 px-3
                                                 text-[12px]
-                                                font-mono
+                                                
                                                 text-foreground
-                                                placeholder:text-muted-foreground/25
+                                                placeholder:text-muted-foreground
                                                 focus:outline-none
                                             "
                                         />
                                     </div>
 
-                                    <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground/35">
+                                    <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
                                         This becomes your workspace's unique address.
                                     </p>
                                 </div>
 
 
                                 {/* Preview */}
-                                <div className="border border-border/50 bg-sidebar/20">
+                                <div className="border border-border/50 bg-muted/20">
 
                                     <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
 
-                                        <span className="text-[8px] font-mono uppercase tracking-[0.16em] text-muted-foreground/60">
+                                        <span className="text-[12px] text-muted-foreground">
                                             URL preview
                                         </span>
 
@@ -444,12 +415,12 @@ export function CreateWorkspace() {
 
                                     <div className="px-3 py-3">
 
-                                        <p className="truncate text-[11px] font-mono text-muted-foreground/55">
-                                            <span className="text-muted-foreground/30">
+                                        <p className="truncate text-[12px] text-muted-foreground">
+                                            <span className="text-muted-foreground">
                                                 devflow.app/w/
                                             </span>
 
-                                            <span className="text-foreground/75">
+                                            <span className="text-foreground">
                                                 {slug || "your-workspace"}
                                             </span>
                                         </p>
@@ -459,13 +430,12 @@ export function CreateWorkspace() {
 
 
                             {/* Form footer */}
-                            <div className="border-t border-border/60 bg-sidebar/20 px-6 py-4 md:px-7">
+                            <div className="border-t border-border/60 bg-muted/20 px-6 py-4 md:px-7">
 
                                 <button
                                     type="submit"
                                     disabled={!slug}
-                                    className="
-                                        group
+                                    className="group
                                         flex
                                         h-11
                                         w-full
@@ -491,7 +461,7 @@ export function CreateWorkspace() {
                                     />
                                 </button>
 
-                                <p className="mt-3 text-center text-[9px] font-mono uppercase tracking-[0.12em] text-muted-foreground/60">
+                                <p className="mt-3 text-center text-[12px] text-muted-foreground">
                                     Your workspace can be configured later
                                 </p>
                             </div>
@@ -505,7 +475,7 @@ export function CreateWorkspace() {
                 FOOTER
             ========================================================== */}
 
-            <footer className="relative z-10 mx-auto flex max-w-6xl items-center justify-between border-t border-border/40 px-5 py-4 text-[8px] font-mono uppercase tracking-[0.16em] text-muted-foreground/60 md:px-8">
+            <footer className="relative z-10 mx-auto flex max-w-6xl items-center justify-between border-t border-border/40 px-5 py-4 text-[12px] text-muted-foreground md:px-8">
 
                 <span>DevFlow</span>
 

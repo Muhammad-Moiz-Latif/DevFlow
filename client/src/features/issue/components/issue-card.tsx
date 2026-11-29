@@ -76,18 +76,18 @@ export const IssueCard = ({ issue }: IssueCardProps) => {
                         priority={issue.priority.toLowerCase() as "urgent" | "high" | "medium" | "low"}
                         compact
                     />
-                    <span className="font-mono text-[9.5px] text-muted-foreground/65 w-16 shrink-0 tracking-wide hidden sm:inline">
+                    <span className="text-[12px] text-muted-foreground w-16 shrink-0 hidden sm:inline">
                         {issue.key || issue.id.slice(0, 8).toUpperCase()}
                     </span>
                 </div>
 
                 {/* Issue details */}
                 <div className="min-w-0 flex-1">
-                    <p className="text-[13px] text-foreground/85 group-hover:text-foreground transition-colors line-clamp-1">
+                    <p className="text-[13px] text-foreground group-hover:text-foreground transition-colors line-clamp-1">
                         {issue.title}
                     </p>
                     {issue.description && (
-                        <p className="text-[11.5px] text-muted-foreground/60 line-clamp-1 mt-0.5">
+                        <p className="text-[12px] text-muted-foreground line-clamp-1 mt-0.5">
                             {issue.description}
                         </p>
                     )}
@@ -98,7 +98,7 @@ export const IssueCard = ({ issue }: IssueCardProps) => {
                     <StatusBadge status={statusBadgeMap[issue.status]} />
 
                     {dueDateLabel && (
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/50 tracking-wide">
+                        <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground ">
                             <Calendar className="size-3" strokeWidth={1.8} />
                             {dueDateLabel}
                         </span>

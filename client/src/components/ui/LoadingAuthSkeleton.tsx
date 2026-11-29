@@ -128,7 +128,7 @@ export function LoadingAuthSkeleton({ variant = "login" }: LoadingAuthSkeletonPr
             </div>
 
             {/* ───────── Right: Drafting panel Skeleton ───────── */}
-            <div className="hidden lg:flex flex-1 border-l border-border bg-sidebar/40 relative overflow-hidden">
+            <div className="hidden lg:flex flex-1 border-l border-border bg-muted/40 relative overflow-hidden">
                 {/* Grid */}
                 <div
                     className="absolute inset-0 opacity-[0.04]"
@@ -178,7 +178,7 @@ export function LoadingAuthSkeleton({ variant = "login" }: LoadingAuthSkeletonPr
 
                         {/* Issue preview */}
                         <div className="mt-9 border border-border bg-card overflow-hidden max-w-md mx-auto">
-                            <div className="h-7 border-b border-border bg-sidebar/80 flex items-center px-3 gap-2.5">
+                            <div className="h-7 border-b border-border bg-muted/80 flex items-center px-3 gap-2.5">
                                 {[1, 2, 3].map((i) => (
                                     <div
                                         key={i}

@@ -8,12 +8,12 @@ import { useAuthStore } from "../../stores/auth-store";
 import { Logout } from "../../features/auth/api/logout";
 import { errorToast, successToast } from "../ui/CustomToasts";
 import { useNavigate } from "react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import SearchDropdown from "../ui/SearchDropdown";
 import { useDebounce } from "../hooks/useDebouce";
 import { ThemeToggle } from "../ui/ThemeToggle";
 
-export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
+export const Navbar = ({ isRetracted, onOpenMenu }: { isRetracted: boolean, onOpenMenu: () => void }) => {
     const [isDropdownActive, setIsDropDownActive] = useState(false);
     const [searchValue, setSearchValue] = useState("");
     const [isUserDropdownActive, setIsUserDropdownActive] = useState(false);
@@ -46,8 +46,16 @@ export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
     };
 
     return (
-        <nav className={`fixed top-0 right-0 z-30 h-14 bg-background border-b border-border transition-[left] duration-200 ease-out ${isRetracted ? "left-20" : "left-56"}`}>
-            <div className="h-full px-6 flex items-center justify-between">
+        <nav className={`fixed top-0 right-0 z-30 h-14 bg-background border-b border-border transition-[left] duration-200 ease-out ${isRetracted ? "md:left-20" : "md:left-56"} left-0`}>
+            <div className="h-full px-4 md:px-6 flex items-center justify-between gap-2">
+                <button
+                    type="button"
+                    onClick={onOpenMenu}
+                    aria-label="Open navigation"
+                    className="md:hidden size-9 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shrink-0"
+                >
+                    <Menu className="size-5" strokeWidth={1.8} />
+                </button>
                 {/* Search Actions */}
                 <div className="relative flex-1 max-w-xs">
                     {/* Search Bar */}
@@ -74,7 +82,7 @@ export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
                 </div>
 
                 {/* Right Actions */}
-                <div className="flex items-center gap-1 ml-6">
+                <div className="flex items-center gap-1 md:ml-6 shrink-0">
                     {/* Notification Button */}
                     <div className="relative">
                         <button

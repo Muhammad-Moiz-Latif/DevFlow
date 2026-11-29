@@ -212,7 +212,7 @@ export const AcceptMemberInvitationModal = () => {
                         {/* Invitation Card */}
                         <div className="border border-border bg-card overflow-hidden">
                             {/* Header */}
-                            <div className="h-9 border-b border-border bg-sidebar/40 flex items-center px-3.5 gap-2.5">
+                            <div className="h-9 border-b border-border bg-muted/40 flex items-center px-3.5 gap-2.5">
                                 <Users className="size-3.5 text-muted-foreground/50" strokeWidth={1.8} />
                                 <span className="text-[10px] font-mono tracking-wide text-muted-foreground/60 uppercase">
                                     Workspace Invitation
@@ -328,7 +328,7 @@ export const AcceptMemberInvitationModal = () => {
             </div>
 
             {/* ───────── Right: Drafting panel ───────── */}
-            <div className="hidden lg:flex flex-1 border-l border-border bg-sidebar/40 relative overflow-hidden">
+            <div className="hidden lg:flex flex-1 border-l border-border bg-muted/40 relative overflow-hidden">
                 {/* Grid */}
                 <div
                     className="absolute inset-0 opacity-[0.04]"
@@ -374,7 +374,7 @@ export const AcceptMemberInvitationModal = () => {
 
                         {/* Preview card */}
                         <div className="mt-9 border border-border bg-card overflow-hidden max-w-md mx-auto">
-                            <div className="h-7 border-b border-border bg-sidebar/80 flex items-center px-3 gap-2.5 font-mono text-[9px] tracking-wide text-muted-foreground">
+                            <div className="h-7 border-b border-border bg-muted/80 flex items-center px-3 gap-2.5 font-mono text-[9px] tracking-wide text-muted-foreground">
                                 <span className="text-foreground/60">PROJECT</span>
                                 <span className="text-foreground/80">{invitationData?.workspaceName || 'Workspace'}</span>
                                 <span className="w-px h-2 bg-border" />

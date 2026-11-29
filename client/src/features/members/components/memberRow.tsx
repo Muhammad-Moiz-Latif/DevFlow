@@ -29,10 +29,10 @@ export const MemberDetailRow = ({ data }: { data: WorkspaceMember }) => {
                     <Avatar name={data.user.name} size={28} />
                 )}
                 <div className="min-w-0">
-                    <h2 className="truncate text-[13px] font-medium text-foreground/90 group-hover:text-foreground transition-colors">
+                    <h2 className="truncate text-[13px] font-medium text-foreground group-hover:text-foreground transition-colors">
                         {data.user.name}
                     </h2>
-                    <p className="truncate text-[11px] text-muted-foreground/70">{data.user.email}</p>
+                    <p className="truncate text-[12px] text-muted-foreground">{data.user.email}</p>
                 </div>
             </div>
 
@@ -40,13 +40,13 @@ export const MemberDetailRow = ({ data }: { data: WorkspaceMember }) => {
                 <RoleBadge role={roleLabel} />
             </div>
 
-            <div className="text-center text-[11px] font-mono text-muted-foreground/60 tracking-wide">
+            <div className="text-center text-[12px] text-muted-foreground ">
                 {formattedDate}
             </div>
 
             <button
                 type="button"
-                className="flex size-8 items-center justify-center text-muted-foreground/50 transition-colors hover:text-foreground"
+                className="flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 aria-label={`Open actions for ${data.user.name}`}
             >
                 <MoreHorizontal className="size-4" strokeWidth={1.8} />

@@ -26,7 +26,7 @@ export const NotificationDropdown = ({
             <div className="w-80 max-w-[calc(100vw-2rem)] border border-border bg-card">
                 <div className="flex items-center justify-center gap-2.5 px-4 py-8">
                     <div className="size-3.5 border border-primary/40 border-t-primary animate-spin" />
-                    <span className="text-[11px] font-mono tracking-wide text-muted-foreground/60">
+                    <span className="text-[12px] text-muted-foreground">
                         Loading…
                     </span>
                 </div>
@@ -37,16 +37,13 @@ export const NotificationDropdown = ({
     return (
         <div className="w-80 max-w-[calc(100vw-2rem)] border border-border bg-card overflow-hidden">
             {/* Header — title block language */}
-            <div className="relative h-10 border-b border-border bg-sidebar/50 flex items-center px-3.5 gap-2.5">
-                {/* Tiny registration marks */}
-                <div className="absolute top-1.5 left-1.5 size-1.5 border-t border-l border-primary/35" />
-                <div className="absolute top-1.5 right-1.5 size-1.5 border-t border-r border-primary/35" />
+            <div className="relative h-10 border-b border-border bg-muted/50 flex items-center px-3.5 gap-2.5">
 
                 <Bell className="size-3.5 text-primary/80" strokeWidth={1.8} />
                 <span className="text-[12px] font-semibold tracking-tight">
                     Notifications
                 </span>
-                <span className="ml-auto text-[10px] font-mono tracking-wide text-muted-foreground/50">
+                <span className="ml-auto text-[12px] text-muted-foreground">
                     {dropdownData.length > 0 ? `${dropdownData.length} new` : "Quiet"}
                 </span>
             </div>
@@ -63,11 +60,11 @@ export const NotificationDropdown = ({
                     ))
                 ) : (
                     <div className="flex flex-col items-center justify-center px-4 py-12 gap-2">
-                        <Bell className="size-6 text-muted-foreground/25" strokeWidth={1.5} />
-                        <p className="text-[13px] text-muted-foreground/60 tracking-tight">
+                        <Bell className="size-6 text-muted-foreground" strokeWidth={1.5} />
+                        <p className="text-[13px] text-muted-foreground tracking-tight">
                             No new notifications
                         </p>
-                        <p className="text-[10px] font-mono text-muted-foreground/40 tracking-wide">
+                        <p className="text-[12px] text-muted-foreground ">
                             Everything is quiet
                         </p>
                     </div>
@@ -75,9 +72,7 @@ export const NotificationDropdown = ({
             </div>
 
             {/* Footer */}
-            <div className="relative border-t border-border bg-sidebar/30 px-3.5 py-2.5">
-                <div className="absolute bottom-1.5 left-1.5 size-1.5 border-b border-l border-primary/35" />
-                <div className="absolute bottom-1.5 right-1.5 size-1.5 border-b border-r border-primary/35" />
+            <div className="relative border-t border-border bg-muted/30 px-3.5 py-2.5">
 
                 <button
                     type="button"

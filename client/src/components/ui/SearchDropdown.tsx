@@ -41,10 +41,10 @@ const SearchDropdown = ({
 
     if (isPending) {
         return (
-            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 backdrop-blur-md border border-border/60 rounded-lg shadow-lg overflow-hidden">
+            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 border border-border/60 rounded-lg shadow-lg overflow-hidden">
                 <div className="flex items-center justify-center gap-2.5 px-4 py-6">
                     <div className="size-3.5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    <span className="text-[11px] font-mono text-muted-foreground/60">Searching...</span>
+                    <span className="text-[12px] text-muted-foreground">Searching...</span>
                 </div>
             </div>
         );
@@ -52,11 +52,11 @@ const SearchDropdown = ({
 
     if (!dropdownValues?.length) {
         return (
-            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 backdrop-blur-md border border-border/60 rounded-lg shadow-lg overflow-hidden">
+            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 border border-border/60 rounded-lg shadow-lg overflow-hidden">
                 <div className="flex flex-col items-center justify-center px-4 py-8 gap-1.5">
-                    <Search className="size-4 text-muted-foreground/25" strokeWidth={1.5} />
-                    <p className="text-[11.5px] text-muted-foreground/50">No issues found</p>
-                    <p className="text-[9px] font-mono text-muted-foreground/30 tracking-wide">
+                    <Search className="size-4 text-muted-foreground" strokeWidth={1.5} />
+                    <p className="text-[12px] text-muted-foreground">No issues found</p>
+                    <p className="text-[12px] text-muted-foreground ">
                         Try a different search term
                     </p>
                 </div>
@@ -109,11 +109,11 @@ const SearchDropdown = ({
     return (
         <div className="absolute top-full left-0 mt-2 w-full bg-surface border border-border/60 rounded-lg shadow-lg overflow-hidden z-50 max-h-[400px] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-sidebar/20">
-                <span className="text-[9px] font-mono tracking-[0.12em] text-muted-foreground/40 uppercase">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-muted/20">
+                <span className="text-[12px] text-muted-foreground ">
                     {dropdownValues.length} results
                 </span>
-                <span className="text-[9px] font-mono text-muted-foreground/30">
+                <span className="text-[12px] text-muted-foreground">
                     ⌘K to close
                 </span>
             </div>
@@ -135,17 +135,17 @@ const SearchDropdown = ({
                         {/* Content */}
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-mono text-muted-foreground/50 shrink-0">
+                                <span className="text-[12px] text-muted-foreground shrink-0">
                                     #{issue.order || issue.id.slice(0, 6).toUpperCase()}
                                 </span>
-                                <span className="text-[12.5px] text-foreground/85 group-hover:text-foreground transition-colors truncate">
+                                <span className="text-[12.5px] text-foreground group-hover:text-foreground transition-colors truncate">
                                     {issue.title}
                                 </span>
                             </div>
 
                             {/* Description preview */}
                             {issue.description && (
-                                <p className="text-[10.5px] text-muted-foreground/50 line-clamp-1 mt-0.5">
+                                <p className="text-[12px] text-muted-foreground line-clamp-1 mt-0.5">
                                     {issue.description}
                                 </p>
                             )}
@@ -154,26 +154,26 @@ const SearchDropdown = ({
                             <div className="flex items-center gap-3 mt-1.5">
                                 <div className="flex items-center gap-1">
                                     <span className={`size-1 rounded-full ${statusColors[issue.status]}`} />
-                                    <span className="text-[8.5px] font-mono text-muted-foreground/40 uppercase tracking-wide">
+                                    <span className="text-[8.5px] text-muted-foreground ">
                                         {statusLabels[issue.status]}
                                     </span>
                                 </div>
 
-                                <span className="text-[8px] font-mono text-muted-foreground/20">·</span>
+                                <span className="text-[12px] text-muted-foreground">·</span>
 
                                 <div className="flex items-center gap-1">
                                     <span className={`size-1 rounded-full ${priorityColors[issue.priority]}`} />
-                                    <span className="text-[8.5px] font-mono text-muted-foreground/40 uppercase tracking-wide">
+                                    <span className="text-[8.5px] text-muted-foreground ">
                                         {priorityLabels[issue.priority]}
                                     </span>
                                 </div>
 
                                 {issue.dueDate && (
                                     <>
-                                        <span className="text-[8px] font-mono text-muted-foreground/20">·</span>
+                                        <span className="text-[12px] text-muted-foreground">·</span>
                                         <div className="flex items-center gap-1">
-                                            <Calendar className="size-2.5 text-muted-foreground/30" strokeWidth={1.5} />
-                                            <span className="text-[8.5px] font-mono text-muted-foreground/40">
+                                            <Calendar className="size-2.5 text-muted-foreground" strokeWidth={1.5} />
+                                            <span className="text-[8.5px] text-muted-foreground">
                                                 {formatDate(issue.dueDate)}
                                             </span>
                                         </div>
@@ -184,24 +184,13 @@ const SearchDropdown = ({
 
                         {/* Arrow indicator */}
                         <ArrowRight
-                            className="size-3.5 text-muted-foreground/20 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1"
+                            className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1"
                             strokeWidth={1.8}
                         />
                     </button>
                 ))}
             </div>
 
-            {/* Footer */}
-            <div className="flex items-center justify-between px-4 py-1.5 border-t border-border/40 bg-sidebar/20">
-                <span className="text-[8px] font-mono tracking-[0.1em] text-muted-foreground/20 uppercase">
-                    Sheet 01 / 01
-                </span>
-                <div className="flex items-center gap-2 text-[8px] font-mono text-muted-foreground/20">
-                    <span>v2.0.1</span>
-                    <span className="w-px h-2 bg-border/30" />
-                    <span>devflow.app</span>
-                </div>
-            </div>
         </div>
     );
 };
