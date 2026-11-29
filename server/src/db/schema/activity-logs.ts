@@ -1,4 +1,4 @@
-import { pgEnum, pgTable } from 'drizzle-orm/pg-core';
+import { pgEnum, pgTable, index } from 'drizzle-orm/pg-core';
 import { IssueTable } from './issues';
 import { WorkspaceTable } from './workspaces';
 import { UserTable } from './users';
@@ -14,4 +14,7 @@ export const ActivityLogsTable = pgTable("activity-logs", (t) => ({
     old_value: t.text("oldValue"),
     new_value: t.text("newValue"),
     createdAt: t.timestamp("createdAt").defaultNow().notNull()
-}));
+}), (table) => [
+    index("activity_logs_issue_idx").on(table.issue_id),
+    index("activity_logs_workspace_idx").on(table.workspace_id),
+]);

@@ -4,7 +4,9 @@ import { Pool } from "pg";
 
 export const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    max: 5
+    max: 5,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
 });
 
 export const db = drizzle({ client: pool });

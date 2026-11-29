@@ -12,6 +12,7 @@ import { router as MemberRoutes } from './modules/members/routes';
 import { router as WorkspaceInvitationRoutes } from './modules/invitations/routes';
 import { router as InvitationAcceptRoutes } from './modules/invitations/accept-routes';
 import cookieParser from 'cookie-parser';
+import compression from 'compression';
 import passport from 'passport';
 import { redisClient } from './redis/client';
 import { pool } from './config/db';
@@ -67,6 +68,9 @@ app.get('/health', async (_req, res) => {
         res.status(503).json({ status: 'unhealthy' });
     }
 });
+
+// gzip responses (large board/issue JSON compresses very well)
+app.use(compression());
 
 // express middleware which parses incoming JSON data from req into json object and stored in req.body
 app.use(express.json());

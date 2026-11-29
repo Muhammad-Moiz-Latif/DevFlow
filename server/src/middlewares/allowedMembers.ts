@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { workspaceServices } from "../modules/workspace/services";
+import { roleCache } from "../utils/role-cache";
 
 type WorkspaceRole = 'ADMIN' | 'MEMBER' | 'VIEWER';
 
@@ -16,16 +17,23 @@ export const allowedRoles = (roles: WorkspaceRole[]) => {
                 });
             }
 
-            const member = await workspaceServices.getWorkspaceMemberViaId(userId, workspaceId);
+            // Role lookups are cached briefly to avoid a DB round-trip on every request.
+            let cached = roleCache.get(workspaceId, userId);
+            if (!cached) {
+                const member = await workspaceServices.getWorkspaceMemberViaId(userId, workspaceId);
+                // Only memberships are cached: a non-member who later joins must get access immediately.
+                if (member) roleCache.set(workspaceId, userId, member.role);
+                cached = { role: member?.role ?? null };
+            }
 
-            if (!member) {
+            if (!cached.role) {
                 return res.status(403).json({
                     success: false,
                     message: "You are not a member of this workspace"
                 });
             }
 
-            if (!roles.includes(member.role)) {
+            if (!roles.includes(cached.role)) {
                 return res.status(403).json({
                     success: false,
                     message: "You do not have permission to perform this action"
