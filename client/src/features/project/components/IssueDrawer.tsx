@@ -25,8 +25,6 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
     const { data: workspaceMembers } = useWorkspaceMembers(workspaceData?.data?.id!);
     const { mutate } = useUpdateIssue(workspaceData?.data?.id!, projectData?.data?.id!);
 
-    console.log(issue.logs)
-
     const handleClose = () => {
         setIsClosing(true);
         setTimeout(() => {

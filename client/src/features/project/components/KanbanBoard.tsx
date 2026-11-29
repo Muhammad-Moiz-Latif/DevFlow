@@ -147,8 +147,7 @@ export const KanbanComponent = () => {
             const nextIssue = columnIssues[insertIndex];
             newOrderValue = (previousIssue.order + nextIssue.order) / 2;
         }
-        //@ts-ignore
-        if (sameColumn && isSortable(target) && source.index === target.index) return;
+        if (sameColumn && isSortable(target) && isSortable(source) && source.index === target.index) return;
         mutate({
             id: source.id as string,
             status: targetStatus,

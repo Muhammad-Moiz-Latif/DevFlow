@@ -1,8 +1,16 @@
-export const LiveCursors = ({ combinedUsers, currentSocketId }: { combinedUsers: any, currentSocketId: string }) => {
-    console.log(combinedUsers)
+import { memo } from "react";
+
+type CursorUser = {
+    socketId: string;
+    username: string;
+    x: number;
+    y: number;
+};
+
+export const LiveCursors = memo(({ combinedUsers, currentSocketId }: { combinedUsers: CursorUser[], currentSocketId: string | undefined }) => {
     return (
         <>
-            {combinedUsers.map((user: any) => {
+            {combinedUsers.map((user) => {
 
                 // 1. Don't render a fake cursor for the person actually moving the mouse
                 if (user.socketId === currentSocketId) return null;
@@ -52,4 +60,4 @@ export const LiveCursors = ({ combinedUsers, currentSocketId }: { combinedUsers:
             })}
         </>
     );
-};
+});

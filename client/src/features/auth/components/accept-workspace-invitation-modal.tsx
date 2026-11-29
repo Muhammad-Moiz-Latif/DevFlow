@@ -75,7 +75,6 @@ export const AcceptMemberInvitationModal = () => {
                     params: { token, accessToken }
                 });
                 if (response.data.success) {
-                    console.log(response.data.data);
                     setInvitationData(response.data.data);
                     sessionStorage.setItem('invitationToken', token!)
                 };
