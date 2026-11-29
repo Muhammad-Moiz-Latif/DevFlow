@@ -94,7 +94,7 @@ export default function GoogleLoginButton({ label }: { label: string }) {
     });
 
     if (googleMerge) return (
-        <div className="h-screen w-full bg-background/80 backdrop-blur-xs flex justify-center items-center fixed inset-0 z-30">
+        <div className="h-screen w-full bg-background/80 flex justify-center items-center fixed inset-0 z-30">
             <div className="w-full max-w-[420px] mx-4 bg-card border border-border p-6 text-sm text-center">
                 <p className="text-[13px] font-semibold text-foreground mb-3">
                     We found your account

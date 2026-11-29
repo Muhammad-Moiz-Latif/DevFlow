@@ -93,7 +93,7 @@ export const KanbanComponent = () => {
     if (isWorkspacePending || isProjectPending || areIssuesPending) {
         return (
             <div className="flex items-center justify-center h-[70vh]">
-                <div className="flex items-center gap-3 border border-border/60 bg-card/80 backdrop-blur-sm px-5 py-3.5 rounded-md shadow-sm">
+                <div className="flex items-center gap-3 border border-border bg-card px-5 py-3.5 rounded-md">
                     <Loader2 className="size-4 animate-spin text-primary" />
                     <span className="text-[13px] text-muted-foreground">
                         Loading board…

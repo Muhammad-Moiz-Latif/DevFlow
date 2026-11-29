@@ -41,7 +41,7 @@ const SearchDropdown = ({
 
     if (isPending) {
         return (
-            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 border border-border/60 rounded-lg shadow-lg overflow-hidden">
+            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 border border-border/60 rounded-lg shadow-[0_8px_20px_-6px_rgb(0_0_0/0.3)] overflow-hidden">
                 <div className="flex items-center justify-center gap-2.5 px-4 py-6">
                     <div className="size-3.5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
                     <span className="text-[12px] text-muted-foreground">Searching...</span>
@@ -52,7 +52,7 @@ const SearchDropdown = ({
 
     if (!dropdownValues?.length) {
         return (
-            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 border border-border/60 rounded-lg shadow-lg overflow-hidden">
+            <div className="absolute top-full left-0 mt-2 w-full bg-surface/95 border border-border/60 rounded-lg shadow-[0_8px_20px_-6px_rgb(0_0_0/0.3)] overflow-hidden">
                 <div className="flex flex-col items-center justify-center px-4 py-8 gap-1.5">
                     <Search className="size-4 text-muted-foreground" strokeWidth={1.5} />
                     <p className="text-[12px] text-muted-foreground">No issues found</p>
@@ -107,7 +107,7 @@ const SearchDropdown = ({
     };
 
     return (
-        <div className="absolute top-full left-0 mt-2 w-full bg-surface border border-border/60 rounded-lg shadow-lg overflow-hidden z-50 max-h-[400px] overflow-y-auto">
+        <div className="absolute top-full left-0 mt-2 w-full bg-surface border border-border/60 rounded-lg shadow-[0_8px_20px_-6px_rgb(0_0_0/0.3)] overflow-hidden z-50 max-h-[400px] overflow-y-auto">
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-muted/20">
                 <span className="text-[12px] text-muted-foreground ">

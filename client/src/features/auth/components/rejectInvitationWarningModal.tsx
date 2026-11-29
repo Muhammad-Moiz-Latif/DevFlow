@@ -28,10 +28,10 @@ export const ConfirmRejectModal = ({ setWarning, data }: { setWarning: Dispatch<
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-            <div className="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-lg">
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50">
+            <div className="w-full max-w-sm rounded-md border border-border bg-card p-6 text-center">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-line-amber/15">
                     <svg
-                        className="h-6 w-6 text-amber-500"
+                        className="h-6 w-6 text-status-review"
                         fill="none"
                         viewBox="0 0 24 24"
                         strokeWidth={2}
@@ -45,10 +45,10 @@ export const ConfirmRejectModal = ({ setWarning, data }: { setWarning: Dispatch<
                     </svg>
                 </div>
 
-                <h2 className="text-lg font-semibold text-slate-900">
+                <h2 className="text-lg font-semibold text-foreground">
                     Reject this invitation?
                 </h2>
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-muted-foreground">
                     Once rejected, this invitation link will be permanently discarded and can't be used
                     to join later. The workspace admin will need to send you a new invitation if you
                     change your mind.
@@ -58,14 +58,14 @@ export const ConfirmRejectModal = ({ setWarning, data }: { setWarning: Dispatch<
                     <button
                         onClick={() => setWarning((prev) => !prev)}
                         // disabled={isLoading}
-                        className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors disabled:opacity-50"
+                        className="flex-1 rounded-md border border-input px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50"
                     >
                         Go back
                     </button>
                     <button
                         onClick={handleRejection}
                         disabled={isLoading}
-                        className="flex-1 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                        className="flex-1 rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:brightness-110 transition disabled:opacity-50"
                     >
                         {isLoading ? "Rejecting…" : "Yes, reject it"}
                     </button>

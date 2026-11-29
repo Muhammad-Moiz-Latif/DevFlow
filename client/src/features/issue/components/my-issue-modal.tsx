@@ -186,7 +186,7 @@ export const MyIssuesModal = () => {
 
                         {/* Filter Dropdown Menu */}
                         {isFilterDropdownOpen && (
-                            <div className="absolute right-0 top-full mt-2 z-50 min-w-[260px] bg-surface/95 border border-border/60 rounded-lg shadow-lg overflow-hidden">
+                            <div className="absolute right-0 top-full mt-2 z-50 min-w-[260px] bg-surface/95 border border-border/60 rounded-lg shadow-[0_8px_20px_-6px_rgb(0_0_0/0.3)] overflow-hidden">
                                 <div className="p-2 space-y-2 max-h-[360px] overflow-y-auto">
                                     {/* Priority group — multi-select checkboxes */}
                                     <div>

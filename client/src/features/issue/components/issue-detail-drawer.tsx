@@ -86,7 +86,7 @@ export function IssueDetailDrawer({ issue, onClose, isOpen }: IssueDetailDrawerP
                 aria-hidden={!isOpen}
                 className={`
                     fixed right-0 top-0 h-full w-full sm:w-[480px] md:w-[560px] max-w-full
-                    bg-card border-l border-border shadow-2xl z-50 flex flex-col
+                    bg-card border-l border-border z-50 flex flex-col
                     transition-transform duration-300 ease-out
                     ${isOpen ? 'translate-x-0' : 'translate-x-full'}
                 `}

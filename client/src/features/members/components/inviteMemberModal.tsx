@@ -99,7 +99,7 @@ export const InviteMemberModal = ({
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-md border border-border bg-card overflow-hidden shadow-2xl shadow-black/20"
+                className="relative w-full max-w-md border border-border bg-card overflow-hidden"
             >
                 {/* Header bar */}
                 <div className="h-12 border-b border-border flex items-center px-4 gap-2.5">
