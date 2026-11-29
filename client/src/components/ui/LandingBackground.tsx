@@ -131,7 +131,9 @@ export function LandingBackground() {
             return () => window.removeEventListener("resize", resizeCanvas);
         }
 
-        let animationId: number;
+        let animationId = 0;
+        let isVisible = true;   // scrolled into view
+        let isTabActive = !document.hidden;
 
         function animate() {
             time += 0.01;
@@ -244,10 +246,36 @@ export function LandingBackground() {
             animationId = requestAnimationFrame(animate);
         }
 
-        animate();
+        // Only burn CPU/GPU while the canvas can actually be seen: pause when the tab is hidden
+        // or the hero has been scrolled out of view.
+        const syncLoop = () => {
+            const shouldRun = isVisible && isTabActive;
+            if (shouldRun && !animationId) {
+                animationId = requestAnimationFrame(animate);
+            } else if (!shouldRun && animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = 0;
+            }
+        };
+
+        const handleVisibilityChange = () => {
+            isTabActive = !document.hidden;
+            syncLoop();
+        };
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+
+        const observer = new IntersectionObserver(([entry]) => {
+            isVisible = entry.isIntersecting;
+            syncLoop();
+        });
+        observer.observe(canvas);
+
+        syncLoop();
 
         return () => {
             window.removeEventListener("resize", resizeCanvas);
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
+            observer.disconnect();
             if (animationId) cancelAnimationFrame(animationId);
         };
     }, []);

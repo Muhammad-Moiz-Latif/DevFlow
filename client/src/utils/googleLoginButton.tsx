@@ -9,7 +9,7 @@ import { GeneralLoader } from "./loader";
 
 export default function GoogleLoginButton({ label }: { label: string }) {
     const navigate = useNavigate();
-    const { setAuth: setAuthStore } = useAuthStore();
+    const setAuthStore = useAuthStore((state) => state.setAuth);
     const [getUserId, setUserId] = useState("");
     const [googleMerge, setGoogleMerge] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

@@ -1,7 +1,7 @@
 // pages/NotFound.tsx
 import { Link } from "react-router";
 import { ArrowLeft, Home, Compass, AlertTriangle } from "lucide-react";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.webp";
 import { useEffect, useState } from "react";
 
 export function NotFound() {

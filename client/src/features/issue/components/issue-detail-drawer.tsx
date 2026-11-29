@@ -50,7 +50,7 @@ const formatDateWithTime = (dateString?: Date | string | null) => {
 };
 
 export function IssueDetailDrawer({ issue, onClose, isOpen }: IssueDetailDrawerProps) {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
 
     if (!issue) return null;
 

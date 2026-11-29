@@ -3,7 +3,7 @@ import { useAuthStore } from "../../../stores/auth-store"
 import { createIssue, type createIssueType } from "../apis/createissue";
 
 export const useCreateIssue = (workspaceId: string, projectId: string) => {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     const client = useQueryClient();
     return useMutation({
         mutationKey: ['create-issue', workspaceId, projectId, user?._id],

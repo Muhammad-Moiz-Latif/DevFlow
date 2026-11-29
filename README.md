@@ -202,6 +202,10 @@ npm run dev          # API server on :3000
 npm run dev:worker   # BullMQ workers (separate terminal, unless RUN_WORKERS_INLINE=true)
 ```
 
+> **Running the API on your machine against Dockerised Redis:** `.env` may use `REDIS_HOST=host.docker.internal`
+> (needed inside containers), which often doesn't resolve from the host. Create a git-ignored `server/.env.local`
+> containing `REDIS_HOST=127.0.0.1` and start the API with `npm run dev:local` instead.
+
 ### 3. Set up the frontend
 
 ```bash

@@ -12,7 +12,7 @@ import { Logout } from "../api/logout";
 import { NoAccountState } from "./invitations-states/NoAccountState";
 import { useAcceptInvite } from "../../members/query/useAcceptInvite";
 import { Loader2, Users, ArrowRight, X, Check, Mail, User, Calendar, Clock } from "lucide-react";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/logo.webp";
 import { Link } from "react-router";
 
 type InvitationDataType = {
@@ -49,11 +49,11 @@ export const AcceptMemberInvitationModal = () => {
     const token = searchParams.get('token');
     const [invitationData, setInvitationData] = useState<InvitationDataType>();
     const [isLoading, setIsLoading] = useState(true);
-    const { clearAuth } = useAuthStore();
+    const clearAuth = useAuthStore((state) => state.clearAuth);
     const [isWarned, setWarning] = useState(false);
     const navigate = useNavigate();
     const { mutate, isPending } = useAcceptInvite();
-    const { accessToken } = useAuthStore();
+    const accessToken = useAuthStore((state) => state.accessToken);
 
     // Redirect logic moved into an effect — navigation is a side effect,
     // it should never happen directly in the render body.
@@ -75,7 +75,6 @@ export const AcceptMemberInvitationModal = () => {
                     params: { token, accessToken }
                 });
                 if (response.data.success) {
-                    console.log(response.data.data);
                     setInvitationData(response.data.data);
                     sessionStorage.setItem('invitationToken', token!)
                 };

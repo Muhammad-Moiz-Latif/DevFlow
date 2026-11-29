@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router";
 import { useVerifyEmail } from "../query/useVerifyEmail";
 import { errorToast, successToast } from "../../../components/ui/CustomToasts";
 import axios from "axios";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/logo.webp";
 import { Link } from "react-router";
 
 const OTP_LENGTH = 6;

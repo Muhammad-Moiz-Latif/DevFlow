@@ -4,7 +4,7 @@ import { useAuthStore } from "../../../stores/auth-store";
 import type { NotificationItem } from "../../types";
 
 export const useUpdateNotification = (workspaceId: string, notificationId: string) => {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     const queryClient = useQueryClient();
 
     return useMutation({

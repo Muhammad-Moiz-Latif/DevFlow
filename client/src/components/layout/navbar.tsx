@@ -17,7 +17,8 @@ export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
     const [searchValue, setSearchValue] = useState("");
     const [isUserDropdownActive, setIsUserDropdownActive] = useState(false);
     const { workspaceSlug } = useParams();
-    const { user, clearAuth } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
+    const clearAuth = useAuthStore((state) => state.clearAuth);
     const navigate = useNavigate();
     const [imageError, setImageError] = useState(false);
     const { data: useCurrentWorkspaceData } = useCurrentWorkspace(workspaceSlug!);

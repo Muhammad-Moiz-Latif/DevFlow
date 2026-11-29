@@ -64,6 +64,13 @@
       "when": 1784542389077,
       "tag": "0008_fat_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795937474527,
+      "tag": "0009_low_terror",
+      "breakpoints": true
     }
   ]
 }

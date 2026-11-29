@@ -1,6 +1,6 @@
 // components/invitation-states/NoAccountState.tsx
 import { UserPlus, ArrowRight } from "lucide-react";
-import logo from "../../../../assets/logo.png";
+import logo from "../../../../assets/logo.webp";
 import { Link } from "react-router";
 
 type NoAccountStateProps = {

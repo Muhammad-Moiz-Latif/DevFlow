@@ -4,7 +4,7 @@ import { useAuthStore } from "../../../stores/auth-store";
 
 
 export const useCreateProject = (workspaceId: string) => {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: ({ data }: { data: DataType }) => createProject({ data }),

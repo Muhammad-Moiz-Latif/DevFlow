@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import logo from '../../assets/logo.png';
+import logo from '../../assets/logo.webp';
 import { Hexagon, Triangle, Command, Cloud, Box, Activity } from "lucide-react";
 import { LoadingSkeleton } from "../../components/ui/landing-skeleton";
 import {

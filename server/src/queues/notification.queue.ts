@@ -1,8 +1,9 @@
 import { Queue } from "bullmq";
-import { redisConnection } from "../redis/client";
+import { failFast } from "./fail-fast";
+import { queueConnection } from "../redis/client";
 
-export const notificationQueue = new Queue('notification', {
-    connection: redisConnection,
+export const notificationQueue = failFast(new Queue('notification', {
+    connection: queueConnection,
     defaultJobOptions: {
         // will retry the job a set no of times
         attempts: 3,
@@ -13,6 +14,6 @@ export const notificationQueue = new Queue('notification', {
         removeOnComplete: true,
         removeOnFail: false
     },
-});
+}));
 
 console.log('Notification queue initialized')

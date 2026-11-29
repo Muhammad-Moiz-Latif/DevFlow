@@ -4,7 +4,7 @@ import { useAuthStore } from "../../../stores/auth-store";
 
 export const useCreateWorkspace = () => {
     const client = useQueryClient();
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     return useMutation({
         mutationFn: (workspaceName: string) => createWorkspaceApi(workspaceName),
         onError: (err) => console.error(err),

@@ -1,4 +1,4 @@
-import { pgTable, pgEnum } from 'drizzle-orm/pg-core';
+import { pgTable, pgEnum, index } from 'drizzle-orm/pg-core';
 import { ProjectTable } from './projects';
 import { WorkspaceTable } from './workspaces';
 import { UserTable } from './users';
@@ -20,4 +20,7 @@ export const IssueTable = pgTable("issues", (t) => ({
     dueDate: t.timestamp("dueDate").defaultNow(),
     createdAt: t.timestamp("createdAt").defaultNow(),
     updatedAt: t.timestamp("updatedAt").defaultNow(),
-}));
+}), (table) => [
+    index("issues_project_workspace_idx").on(table.project_id, table.workspace_id),
+    index("issues_assignee_workspace_idx").on(table.assignee_id, table.workspace_id),
+]);

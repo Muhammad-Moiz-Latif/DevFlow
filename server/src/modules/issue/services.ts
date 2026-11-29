@@ -1,5 +1,5 @@
 import { db, pool } from "../../config/db";
-import { eq, and, count, sql } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { IssueTable } from "../../db/schema/issues";
 import { ActivityLogsTable, LogType } from "../../db/schema/activity-logs";
 
@@ -23,21 +23,18 @@ export const issueServices = {
 
     async createIssue(data: CreateIssue) {
 
-        const existingIssuesCount = await db
-            .select({ count: count() })
-            .from(IssueTable)
-            .where(
-                and(
-                    eq(IssueTable.project_id, data.project_id!),
-                    eq(IssueTable.status, data.status!)
-                )
-            );
-
-        const order = (existingIssuesCount[0]?.count!) + 1;
-
+        // Compute the order inside the INSERT itself so it is a single statement
+        // (no read-then-write gap between counting and inserting).
         const [issue] = await db
             .insert(IssueTable)
-            .values({ ...data, order })
+            .values({
+                ...data,
+                order: sql`(
+                    SELECT COUNT(*) + 1 FROM ${IssueTable}
+                    WHERE ${IssueTable.project_id} = ${data.project_id!}
+                    AND ${IssueTable.status} = ${data.status!}
+                )`
+            })
             .returning();
 
         return issue;
@@ -71,8 +68,13 @@ export const issueServices = {
                 'email',ou.email,
                 'img',ou.img
             ) AS creator,
-            COALESCE(
-                json_agg(
+            COALESCE(lg.logs, '[]'::json) AS logs
+
+            FROM issues i
+            LEFT JOIN users u ON i."assigneeId" = u.id
+            JOIN users ou ON i."createdBy" = ou.id
+            LEFT JOIN LATERAL (
+                SELECT json_agg(
                     json_build_object(
                         'id', al.id,
                         'type', al."logType",
@@ -86,18 +88,13 @@ export const issueServices = {
                             'img', au.img
                         )
                     ) ORDER BY al."createdAt" DESC
-                ) FILTER (WHERE al.id IS NOT NULL),
-            '[]'
-            ) AS logs
-
-            FROM issues i
-            LEFT JOIN users u ON i."assigneeId" = u.id
-            JOIN users ou ON i."createdBy" = ou.id
-            LEFT JOIN "activity-logs" al ON al."issueId" = i.id
-            LEFT JOIN users au ON al."actorId" = au.id
+                ) AS logs
+                FROM "activity-logs" al
+                LEFT JOIN users au ON al."actorId" = au.id
+                WHERE al."issueId" = i.id
+            ) lg ON true
             WHERE i."workspaceId" = ${workspaceId}
             AND i."projectId" = ${projectId}
-            GROUP BY i.id, u.id, ou.id
     `);
 
         return issues.rows;
@@ -155,7 +152,7 @@ export const issueServices = {
     async updateIssue(workspaceId: string, projectId: string, issueId: string, data: Partial<typeof IssueTable.$inferInsert>) {
 
         const updateData = Object.fromEntries(
-            Object.entries(data).filter((_, value) => value !== undefined)
+            Object.entries(data).filter(([, value]) => value !== undefined)
         ) as typeof data;
 
         const [issue] = await db.update(IssueTable).set(updateData).where(and(

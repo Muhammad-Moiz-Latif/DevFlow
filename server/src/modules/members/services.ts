@@ -1,6 +1,7 @@
 import { db } from "../../config/db";
 import { eq, and, sql } from "drizzle-orm";
 import { WorkspaceMembersTable } from "../../db/schema/workspace-member";
+import { roleCache } from "../../utils/role-cache";
 
 export const memberServices = {
 
@@ -55,6 +56,8 @@ export const memberServices = {
             eq(WorkspaceMembersTable.workspace_id, workspaceId)
         )).returning();
 
+        roleCache.invalidateWorkspace(workspaceId);
+
         return member;
     },
 
@@ -65,6 +68,8 @@ export const memberServices = {
             eq(WorkspaceMembersTable.id, memberId),
             eq(WorkspaceMembersTable.workspace_id, workspaceId)
         )).returning();
+
+        roleCache.invalidateWorkspace(workspaceId);
 
         return updatedMember;
     }
