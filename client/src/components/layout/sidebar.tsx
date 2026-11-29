@@ -1,7 +1,7 @@
 import { useMemo, type Dispatch, type SetStateAction } from "react";
 import { Logout } from "../../features/auth/api/logout";
 import { errorToast, successToast } from "../ui/CustomToasts";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuthStore } from "../../stores/auth-store";
 import logo from '../../assets/logo.webp';
 import { useUserWorkspaces } from "../../features/workspace/query/useAllUserWorkspaces";
@@ -13,6 +13,7 @@ import { WorkspaceDropDown } from "../ui/WorkspaceDropdown";
 export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean, setIsRetracted: Dispatch<SetStateAction<boolean>> }) => {
     const clearAuth = useAuthStore((state) => state.clearAuth);
     const { workspaceSlug } = useParams();
+    const location = useLocation();
     const { data } = useUserWorkspaces();
     const { data: currentWorkspaceData } = useCurrentWorkspace(workspaceSlug!);
     const { data: MyInfiniteNotifications } = useMyInfiniteNotifications(currentWorkspaceData?.data?.id!);
@@ -35,125 +36,92 @@ export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean,
     };
 
     const navItems = [
-        { icon: LayoutDashboard, label: "Dashboard", id: `/w/${firstWorkspace?.workspace.slug}` },
-        { icon: ListTodo, label: "My Issues", id: "my-issues" },
-        { icon: FolderKanban, label: "Projects", id: "projects" },
-        { icon: Users, label: "Members", id: "members" },
-        { icon: Bell, label: "Notifications", id: "notifications" },
+        { icon: LayoutDashboard, label: "Dashboard", id: `/w/${firstWorkspace?.workspace.slug}`, match: (path: string) => path === `/w/${workspaceSlug}` || path === `/w/${workspaceSlug}/` },
+        { icon: ListTodo, label: "My Issues", id: "my-issues", match: (path: string) => path.startsWith(`/w/${workspaceSlug}/my-issues`) },
+        { icon: FolderKanban, label: "Projects", id: "projects", match: (path: string) => path.startsWith(`/w/${workspaceSlug}/projects`) },
+        { icon: Users, label: "Members", id: "members", match: (path: string) => path.startsWith(`/w/${workspaceSlug}/members`) },
+        { icon: Bell, label: "Notifications", id: "notifications", match: (path: string) => path.startsWith(`/w/${workspaceSlug}/notifications`) },
     ];
 
+    // The rail is always midnight enamel: the `dark` class scopes the dark tokens to this subtree in both themes.
     return (
-        <aside className={`h-screen bg-sidebar/80 backdrop-blur-sm border-r border-border/60 fixed flex flex-col transition-all ease-in-out duration-300 ${isRetracted ? "w-24" : "w-56"} overflow-y-auto`}>
-            {/* Header */}
-            <div className="p-4 border-b border-border/60">
-                <div className="flex items-center justify-between gap-2">
-                    {!isRetracted && (
-                        <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                            <Link
-                                to={`/w/${workspaceSlug}`}
-                                className="flex items-center gap-2.5 group"
-                            >
-                                <img
-                                    src={logo}
-                                    alt="DevFlow logo"
-                                    className="size-7 object-contain transition-transform duration-200 group-hover:scale-105"
-                                />
-
-                                <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground flex items-baseline gap-[1px]">
-                                    Dev<span className="font-mono text-[13px] font-medium text-primary">FLOW</span>
-                                </span>
-                            </Link>
-                            <span className="text-[9px] font-mono tracking-[0.12em] text-muted-foreground/40 uppercase ml-0.5">
-                                / app
-                            </span>
-                        </div>
-                    )}
-                    <button
-                        onClick={() => setIsRetracted((prev) => !prev)}
-                        className={`p-1.5 hover:bg-surface/70 transition-colors rounded-md text-muted-foreground/60 hover:text-foreground flex-shrink-0 ${isRetracted ? "mx-auto" : ""}`}
-                        title={isRetracted ? "Expand sidebar" : "Collapse sidebar"}
-                    >
-                        {isRetracted ? (
-                            <ChevronRight className="size-4" strokeWidth={1.8} />
-                        ) : (
-                            <ChevronLeft className="size-4" strokeWidth={1.8} />
-                        )}
-                    </button>
-                </div>
+        <aside className={`dark h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border fixed z-40 flex flex-col transition-[width] ease-out duration-200 ${isRetracted ? "w-20" : "w-56"} overflow-y-auto`}>
+            {/* Brand */}
+            <div className="h-14 px-4 border-b border-sidebar-border flex items-center justify-between gap-2 shrink-0">
+                {!isRetracted && (
+                    <Link to={`/w/${workspaceSlug}`} className="flex items-center gap-2.5 min-w-0">
+                        <img src={logo} alt="" className="size-7 object-contain" />
+                        <span className="text-[15px] font-semibold tracking-tight">DevFlow</span>
+                    </Link>
+                )}
+                <button
+                    onClick={() => setIsRetracted((prev) => !prev)}
+                    className={`size-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors shrink-0 ${isRetracted ? "mx-auto" : ""}`}
+                    aria-label={isRetracted ? "Expand sidebar" : "Collapse sidebar"}
+                    title={isRetracted ? "Expand sidebar" : "Collapse sidebar"}
+                >
+                    {isRetracted ? <ChevronRight className="size-4" strokeWidth={1.8} /> : <ChevronLeft className="size-4" strokeWidth={1.8} />}
+                </button>
             </div>
 
-            {/* Workspace Selector */}
-            <div className="p-3 border-b border-border/40">
+            {/* Workspace */}
+            <div className="p-3 border-b border-sidebar-border">
                 <WorkspaceDropDown />
             </div>
 
-            {/* Navigation Items */}
-            <nav className="flex-1 px-3 py-4 space-y-0.5">
-                {/* Create Workspace Button */}
-                <button
-                    className={`w-full flex items-center gap-3 px-3 h-9 rounded-md text-sm transition-all border border-dashed border-muted-foreground/30 text-muted-foreground/60 hover:text-foreground hover:border-foreground/30 hover:bg-surface/40 group ${isRetracted ? "justify-center" : ""}`}
-                    onClick={() => navigate('/create-workspace')}
-                    title={isRetracted ? "Create Workspace" : ""}
-                >
-                    <Plus className="size-4 flex-shrink-0 group-hover:rotate-90 transition-transform duration-300" />
-                    {!isRetracted && <span className="truncate">New Workspace</span>}
-                </button>
-
-                {/* Navigation Items */}
-                {navItems.map(({ icon: Icon, label, id }) => {
-                    const isNotifications = id === 'notifications';
-                    const hasUnread = isNotifications && unreadNotifications.length > 0;
+            {/* Navigation */}
+            <nav className="flex-1 px-3 py-3 space-y-0.5" aria-label="Workspace">
+                {navItems.map(({ icon: Icon, label, id, match }) => {
+                    const isActive = match(location.pathname);
+                    const hasUnread = id === 'notifications' && unreadNotifications.length > 0;
 
                     return (
                         <button
                             key={id}
                             onClick={() => navigate(id)}
-                            className={`w-full flex items-center gap-3 px-3 h-9 rounded-md text-sm transition-all ${isRetracted ? "justify-center" : ""} text-muted-foreground/70 hover:text-foreground hover:bg-surface/40 group relative`}
-                            title={isRetracted ? label : ""}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`w-full flex items-center gap-3 px-3 h-9 rounded-md text-[13px] transition-colors relative ${isRetracted ? "justify-center" : ""} ${isActive
+                                ? "bg-sidebar-accent text-foreground font-semibold"
+                                : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60 font-medium"
+                                }`}
+                            title={isRetracted ? label : undefined}
                         >
-                            <Icon className="size-4 flex-shrink-0 group-hover:scale-105 transition-transform" strokeWidth={1.8} />
+                            <Icon className={`size-4 shrink-0 ${isActive ? "text-line-cobalt" : ""}`} strokeWidth={1.8} />
                             {!isRetracted && <span className="truncate">{label}</span>}
 
                             {hasUnread && (
-                                <div className={`flex items-center justify-center ${isRetracted ? "absolute -top-0.5 -right-0.5" : "ml-auto"}`}>
-                                    <div className={`${isRetracted ? "size-2.5" : "size-5"} bg-primary rounded-full flex items-center justify-center relative`}>
-                                        {!isRetracted && (
-                                            <span className="text-[9px] font-mono text-primary-foreground font-medium">
-                                                {unreadNotifications.length > 9 ? '9+' : unreadNotifications.length}
-                                            </span>
-                                        )}
-                                        <span className={`absolute inset-0 bg-primary rounded-full animate-ping opacity-60 ${isRetracted ? "size-2.5" : "size-5"}`} />
-                                    </div>
-                                </div>
+                                isRetracted ? (
+                                    <span className="absolute top-1.5 right-3 size-2 rounded-full bg-line-scarlet" />
+                                ) : (
+                                    <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-line-scarlet text-[11px] font-semibold text-white inline-flex items-center justify-center">
+                                        {unreadNotifications.length > 9 ? '9+' : unreadNotifications.length}
+                                    </span>
+                                )
                             )}
                         </button>
                     );
                 })}
-            </nav>
-
-            {/* Footer with Registration Marks */}
-            <div className="relative p-3 border-t border-border/60">
-                {/* Mini registration marks */}
-                <div className="absolute top-2 left-3 size-1.5 border-t border-l border-primary/20" />
-                <div className="absolute top-2 right-3 size-1.5 border-t border-r border-primary/20" />
 
                 <button
-                    onClick={handleLogout}
-                    className={`w-full flex items-center gap-3 px-3 h-9 rounded-md text-sm transition-all ${isRetracted ? "justify-center" : ""} text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 group`}
-                    title={isRetracted ? "Logout" : ""}
+                    className={`w-full mt-2 flex items-center gap-3 px-3 h-9 rounded-md text-[13px] font-medium transition-colors border border-dashed border-sidebar-border text-muted-foreground hover:text-foreground hover:border-muted-foreground/60 ${isRetracted ? "justify-center" : ""}`}
+                    onClick={() => navigate('/create-workspace')}
+                    title={isRetracted ? "New workspace" : undefined}
                 >
-                    <LogOut className="size-4 flex-shrink-0 group-hover:scale-105 transition-transform" strokeWidth={1.8} />
+                    <Plus className="size-4 shrink-0" strokeWidth={1.8} />
+                    {!isRetracted && <span className="truncate">New workspace</span>}
+                </button>
+            </nav>
+
+            {/* Footer */}
+            <div className="p-3 border-t border-sidebar-border">
+                <button
+                    onClick={handleLogout}
+                    className={`w-full flex items-center gap-3 px-3 h-9 rounded-md text-[13px] font-medium transition-colors ${isRetracted ? "justify-center" : ""} text-muted-foreground hover:text-destructive hover:bg-destructive/10`}
+                    title={isRetracted ? "Sign out" : undefined}
+                >
+                    <LogOut className="size-4 shrink-0" strokeWidth={1.8} />
                     {!isRetracted && <span className="truncate">Sign out</span>}
                 </button>
-
-                {/* Version info */}
-                {!isRetracted && (
-                    <div className="mt-3 flex items-center justify-center gap-2 text-[8px] font-mono tracking-[0.12em] text-muted-foreground/30 uppercase">
-                        <span>v.2.0.1</span>
-                        <span className="w-px h-2 bg-border/30" />
-                        <span>devflow.app</span>
-                    </div>
-                )}
             </div>
         </aside>
     );

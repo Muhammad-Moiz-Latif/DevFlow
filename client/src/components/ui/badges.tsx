@@ -1,45 +1,113 @@
-import { AlertCircle, ArrowUp, Minus, ArrowDown } from "lucide-react";
-
 export type Priority = "urgent" | "high" | "medium" | "low";
 export type Status = "todo" | "progress" | "review" | "done";
 
-const priorityConfig = {
-    urgent: { label: "Urgent", icon: AlertCircle, color: "text-priority-urgent", bg: "bg-priority-urgent/15" },
-    high: { label: "High", icon: ArrowUp, color: "text-priority-high", bg: "bg-priority-high/15" },
-    medium: { label: "Medium", icon: Minus, color: "text-priority-medium", bg: "bg-priority-medium/15" },
-    low: { label: "Low", icon: ArrowDown, color: "text-priority-low", bg: "bg-priority-low/15" },
+/* ------------------------------------------------------------------ */
+/* Line inks: a stable ink per person, shared by avatars and cursors   */
+/* ------------------------------------------------------------------ */
+
+const INKS = ["scarlet", "cobalt", "amber", "green"] as const;
+export type Ink = typeof INKS[number];
+
+export function inkFor(key: string): Ink {
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+    return INKS[hash % INKS.length];
+}
+
+// Full class names so Tailwind can see them statically.
+export const inkClasses: Record<Ink, { field: string; tint: string; border: string; text: string }> = {
+    scarlet: { field: "bg-line-scarlet", tint: "bg-line-scarlet/20", border: "border-line-scarlet", text: "text-line-scarlet" },
+    cobalt: { field: "bg-line-cobalt", tint: "bg-line-cobalt/20", border: "border-line-cobalt", text: "text-line-cobalt" },
+    amber: { field: "bg-line-amber", tint: "bg-line-amber/20", border: "border-line-amber", text: "text-line-amber" },
+    green: { field: "bg-line-green", tint: "bg-line-green/20", border: "border-line-green", text: "text-line-green" },
 };
 
-const statusConfig = {
-    todo: { label: "To Do", color: "text-status-todo", dot: "bg-status-todo" },
-    progress: { label: "In Progress", color: "text-status-progress", dot: "bg-status-progress" },
-    review: { label: "In Review", color: "text-status-review", dot: "bg-status-review" },
-    done: { label: "Done", color: "text-status-done", dot: "bg-status-done" },
+/* ------------------------------------------------------------------ */
+/* Priority: a rising-bars glyph (level is shape, urgent also scarlet)  */
+/* ------------------------------------------------------------------ */
+
+const priorityConfig = {
+    urgent: { label: "Urgent", level: 4, color: "text-priority-urgent" },
+    high: { label: "High", level: 3, color: "text-priority-high" },
+    medium: { label: "Medium", level: 2, color: "text-priority-medium" },
+    low: { label: "Low", level: 1, color: "text-priority-low" },
 };
+
+function PriorityGlyph({ level, className }: { level: number; className: string }) {
+    return (
+        <svg viewBox="0 0 14 14" className={`size-4 shrink-0 ${className}`} aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+                <rect
+                    key={i}
+                    x={1 + i * 3.4}
+                    y={11 - (i + 1) * 2.6}
+                    width="2.4"
+                    height={(i + 1) * 2.6 + 1}
+                    fill="currentColor"
+                    opacity={i < level ? 1 : 0.3}
+                />
+            ))}
+        </svg>
+    );
+}
 
 export function PriorityBadge({ priority, compact = false }: { priority: Priority; compact?: boolean }) {
     const cfg = priorityConfig[priority];
-    const Icon = cfg.icon;
     if (compact) {
         return (
-            <div className={`inline-flex items-center justify-center size-5 rounded ${cfg.bg}`} title={cfg.label}>
-                <Icon className={`size-3 ${cfg.color}`} strokeWidth={2.5} />
-            </div>
+            <span className="inline-flex items-center justify-center size-5" title={`${cfg.label} priority`}>
+                <PriorityGlyph level={cfg.level} className={cfg.color} />
+                <span className="sr-only">{cfg.label} priority</span>
+            </span>
         );
     }
     return (
-        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium ${cfg.bg} ${cfg.color}`}>
-            <Icon className="size-3" strokeWidth={2.5} />
+        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${priority === "urgent" ? cfg.color : "text-foreground"}`}>
+            <PriorityGlyph level={cfg.level} className={cfg.color} />
             {cfg.label}
         </span>
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/* Status: a station on the line. Fill pattern carries meaning too.     */
+/* ------------------------------------------------------------------ */
+
+const statusConfig = {
+    todo: { label: "To Do", color: "text-status-todo" },
+    progress: { label: "In Progress", color: "text-status-progress" },
+    review: { label: "In Review", color: "text-status-review" },
+    done: { label: "Done", color: "text-status-done" },
+};
+
+export function StatusStation({ status, className = "size-3.5" }: { status: Status; className?: string }) {
+    const cfg = statusConfig[status];
+    return (
+        <svg viewBox="0 0 14 14" className={`shrink-0 ${cfg.color} ${className}`} aria-hidden="true">
+            <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray={status === "todo" ? "2.2 2.2" : undefined} />
+            {status === "progress" && <path d="M7 1.5 A5.5 5.5 0 0 0 7 12.5 Z" fill="currentColor" />}
+            {status === "review" && (
+                <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="square">
+                    <path d="M3.6 8.4 L8.4 3.6" />
+                    <path d="M3.4 11 L11 3.4" />
+                    <path d="M6 11.4 L11.4 6" />
+                </g>
+            )}
+            {status === "done" && (
+                <>
+                    <circle cx="7" cy="7" r="5.5" fill="currentColor" />
+                    <path d="M4.4 7.2 L6.3 9 L9.7 5.2" fill="none" stroke="var(--background)" strokeWidth="1.5" strokeLinecap="square" />
+                </>
+            )}
+        </svg>
     );
 }
 
 export function StatusBadge({ status }: { status: Status }) {
     const cfg = statusConfig[status];
     return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/90">
-            <span className={`size-2 rounded-full ${cfg.dot}`} />
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+            <StatusStation status={status} />
             {cfg.label}
         </span>
     );
@@ -47,12 +115,12 @@ export function StatusBadge({ status }: { status: Status }) {
 
 export function RoleBadge({ role }: { role: "Admin" | "Member" | "Viewer" }) {
     const styles = {
-        Admin: "bg-primary/15 text-primary",
-        Member: "bg-status-progress/15 text-status-progress",
-        Viewer: "bg-muted text-muted-foreground",
+        Admin: "bg-line-cobalt/15 text-foreground border-line-cobalt",
+        Member: "bg-transparent text-foreground border-input",
+        Viewer: "bg-muted text-muted-foreground border-transparent",
     };
     return (
-        <span className={`inline-flex px-2 py-1 rounded text-[10px] font-semibold uppercase tracking-wide ${styles[role]}`}>
+        <span className={`inline-flex px-2 py-0.5 rounded-md border text-[11px] font-semibold ${styles[role]}`}>
             {role}
         </span>
     );
@@ -60,19 +128,11 @@ export function RoleBadge({ role }: { role: "Admin" | "Member" | "Viewer" }) {
 
 export function Avatar({ name, size = 24 }: { name: string; size?: number }) {
     const initials = name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
-    const colors = [
-        "from-rose-400 to-pink-600",
-        "from-amber-400 to-orange-600",
-        "from-emerald-400 to-teal-600",
-        "from-sky-400 to-indigo-600",
-        "from-violet-400 to-purple-600",
-        "from-fuchsia-400 to-rose-600",
-    ];
-    const idx = name.charCodeAt(0) % colors.length;
+    const ink = inkClasses[inkFor(name)];
     return (
         <div
-            className={`rounded-full bg-gradient-to-br ${colors[idx]} flex items-center justify-center text-white font-semibold ring-1 ring-background shrink-0`}
-            style={{ width: size, height: size, fontSize: size * 0.42 }}
+            className={`rounded-full border ${ink.tint} ${ink.border} flex items-center justify-center text-foreground font-semibold shrink-0`}
+            style={{ width: size, height: size, fontSize: Math.max(9, size * 0.4) }}
             title={name}
         >
             {initials}

@@ -1,58 +1,58 @@
 import { memo } from "react";
+import { inkClasses, inkFor } from "../../../components/ui/badges";
 
 type CursorUser = {
+    id?: string;
     socketId: string;
     username: string;
     x: number;
     y: number;
 };
 
+// Each collaborator's cursor is drawn in their own line ink (the same ink as their avatar).
+const INK_HEX = {
+    scarlet: 'var(--line-scarlet)',
+    cobalt: 'var(--line-cobalt)',
+    amber: 'var(--line-amber)',
+    green: 'var(--line-green)',
+} as const;
+
 export const LiveCursors = memo(({ combinedUsers, currentSocketId }: { combinedUsers: CursorUser[], currentSocketId: string | undefined }) => {
     return (
         <>
             {combinedUsers.map((user) => {
-
-                // 1. Don't render a fake cursor for the person actually moving the mouse
+                // Don't render a fake cursor for the person actually moving the mouse
                 if (user.socketId === currentSocketId) return null;
+
+                const ink = inkFor(user.username);
 
                 return (
                     <div
                         key={user.socketId}
                         style={{
-                            // 2. Take the element out of the normal document flow
                             position: "fixed",
                             top: `${user.y}px`,
                             left: `${user.x}px`,
-
-                            // 3. Nudge the pointer so the visible tip sits on the actual coordinates
-                            transform: "translate(-2px, -32px)",
-
-                            // 4. Smooth out the movement so it glides instead of jumping
-                            transition: "transform 0.1s linear",
-
-                            // 5. CRITICAL: Prevent the fake cursor from blocking real clicks!
+                            // Nudge so the visible tip sits on the actual coordinates
+                            transform: "translate(-2px, -2px)",
+                            transition: "top 0.1s linear, left 0.1s linear",
+                            // The remote cursor must never block real clicks
                             pointerEvents: "none",
-
                             zIndex: 9999,
                         }}
-                        className="flex flex-col items-center"
+                        className="flex flex-col items-start"
                     >
-                        {/* The actual cursor shape */}
-                        <svg
-                            width="24"
-                            height="36"
-                            viewBox="0 0 24 36"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                        >
+                        <svg width="18" height="22" viewBox="0 0 18 22" fill="none" aria-hidden="true">
                             <path
-                                d="M5.65376 12.3673H5.46026L5.31717 12.4976L0.500002 16.8829L0.500002 1.19841L11.7841 12.3673H5.65376Z"
-                                fill="black"
+                                d="M1 1 L1 17 L5.2 13.2 L8.4 20.4 L11.2 19.2 L8 12.2 L13.6 12.2 Z"
+                                fill={INK_HEX[ink]}
+                                stroke="var(--background)"
+                                strokeWidth="1.2"
+                                strokeLinejoin="round"
                             />
                         </svg>
 
-                        {/* The user's name badge underneath the cursor */}
-                        <div className="px-2 py-1 bg-blue-500 text-white text-xs rounded-md shadow-md mt-1">
+                        <div className={`ml-3 -mt-0.5 px-2 py-0.5 rounded-md text-[12px] font-semibold text-[#0b1633] ${inkClasses[ink].field}`}>
                             {user.username}
                         </div>
                     </div>

@@ -20,6 +20,8 @@ type IssuePropType = {
     onClick?: () => void,
     // Stable-callback alternative to onClick: lets a memoized parent pass the same function to every card.
     onSelect?: (id: string) => void,
+    // Follow-the-line: when someone else's line is followed, this card steps back.
+    dimmed?: boolean,
     collaborationLabel?: string,
     collaborationUsers?: Array<{
         socketId: string;
@@ -29,10 +31,7 @@ type IssuePropType = {
 };
 
 function formatDueDate(date: Date): string {
-    const d = new Date(date);
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${month}/${day}`;
+    return new Date(date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 const IssueCard = memo((props: IssuePropType) => {
@@ -42,50 +41,48 @@ const IssueCard = memo((props: IssuePropType) => {
     });
 
     const formattedDate = props.dueDate ? formatDueDate(props.dueDate) : null;
+    const open = () => (props.onSelect ? props.onSelect(props.id) : props.onClick?.());
 
     return (
         <div
             ref={ref}
             role="button"
             tabIndex={0}
-            onClick={props.onSelect ? () => props.onSelect!(props.id) : props.onClick}
+            onClick={open}
             onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    if (props.onSelect) props.onSelect(props.id); else props.onClick?.();
+                    open();
                 }
             }}
             style={{ touchAction: 'none' }}
-            className={`w-full text-left bg-card border border-border/70 p-2.5 hover:border-primary/40 transition-colors cursor-grab active:cursor-grabbing touch-none select-none group ${isDragging ? 'opacity-50' : ''
-                }`}
+            className={`w-full text-left bg-card border border-border rounded-md p-3 cursor-grab active:cursor-grabbing touch-none select-none group transition-[opacity,border-color] duration-200 hover:border-foreground/40 ${isDragging ? 'opacity-50' : props.dimmed ? 'opacity-25' : ''}`}
         >
-            <div className="flex items-start justify-between gap-1.5 mb-1.5">
-                <h3 className="text-[12px] font-semibold text-foreground/90 line-clamp-2 flex-1 group-hover:text-primary transition-colors">
+            <div className="flex items-start justify-between gap-2">
+                <h3 className="text-[13px] font-semibold leading-snug text-foreground line-clamp-2 flex-1">
                     {props.title}
                 </h3>
-                <div className="flex items-center gap-1 shrink-0">
-                    {props.collaborationLabel && (
-                        <span className="inline-flex items-center border border-border/60 bg-background/85 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
-                            {props.collaborationLabel}
-                        </span>
-                    )}
-                    <PriorityBadge priority={props.priority.toLowerCase() as "urgent" | "high" | "medium" | "low"} compact />
-                </div>
+                <PriorityBadge priority={props.priority.toLowerCase() as "urgent" | "high" | "medium" | "low"} compact />
             </div>
-            <p className="text-[11.5px] text-muted-foreground/70 line-clamp-1 leading-tight mb-2">
-                {props.description}
-            </p>
-            <div className="flex items-center justify-between">
-                {formattedDate && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground/60 tabular-nums">
+            {props.description && (
+                <p className="mt-1 text-[12px] leading-snug text-muted-foreground line-clamp-1">
+                    {props.description}
+                </p>
+            )}
+            <div className="mt-3 flex items-center justify-between gap-2 min-h-5">
+                {formattedDate ? (
+                    <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground tabular-nums">
                         <Calendar className="size-3" strokeWidth={1.8} />
                         {formattedDate}
                     </span>
-                )}
-                <div className="ml-auto">
-                    {props.assignedTo && <Avatar name={props.assignedTo.name} size={20} />}
-                </div>
+                ) : <span />}
+                {props.assignedTo && <Avatar name={props.assignedTo.name} size={20} />}
             </div>
+            {props.collaborationLabel && (
+                <span className="mt-2 inline-flex border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground rounded-md">
+                    {props.collaborationLabel}
+                </span>
+            )}
         </div>
     )
 });

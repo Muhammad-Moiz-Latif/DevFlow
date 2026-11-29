@@ -15,7 +15,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import IssueCard from "./IssueCard";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "../../../stores/auth-store";
-import { Loader2, Radio, Activity } from "lucide-react";
+import { Loader2, Plus, X } from "lucide-react";
+import CreateIssueModal from "./CreateIssueModal";
+import { Avatar } from "../../../components/ui/badges";
 
 type IssueStatus = "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
 const COLUMN_STATUSES: IssueStatus[] = ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"];
@@ -34,6 +36,9 @@ export const KanbanComponent = () => {
     const socket = useSocket();
     const user = useAuthStore((state) => state.user);
     const [activeIssue, setActiveIssue] = useState<IssueType | null>(null);
+    const [createStatus, setCreateStatus] = useState<IssueStatus | null>(null);
+    // Follow-the-line: the person whose issues stay lit while everyone else steps back.
+    const [followUserId, setFollowUserId] = useState<string | null>(null);
     const { data: workspaceData, isPending: isWorkspacePending } = useCurrentWorkspace(workspaceSlug!);
     const { data: projectData, isPending: isProjectPending } = useCurrentProject(projectSlug!, workspaceData?.data?.id!);
     const { mutate } = useUpdateIssue(workspaceData?.data?.id!, projectData?.data?.id!);
@@ -46,6 +51,12 @@ export const KanbanComponent = () => {
     const projectId = projectData?.data?.id;
 
     const issues: IssueType[] = issuesData?.data ?? EMPTY_ISSUES;
+
+    const people = useMemo(() => {
+        const seen = new Map<string, NonNullable<IssueType['assignee']>>();
+        for (const issue of issues) if (issue.assignee && !seen.has(issue.assignee.id)) seen.set(issue.assignee.id, issue.assignee);
+        return Array.from(seen.values());
+    }, [issues]);
 
     // Group once per data change so memoized columns/cards don't re-render on unrelated updates.
     const issuesByStatus = useMemo(() => {
@@ -160,205 +171,147 @@ export const KanbanComponent = () => {
 
     const totalIssues = issues.length;
     const doneCount = issues.filter(i => i.status === "DONE").length;
-    const progressPct = totalIssues > 0 ? Math.round((doneCount / totalIssues) * 100) : 0;
+    const canCreate = workspaceData?.data?.yourRole !== 'VIEWER';
 
     return (
-        <div className="flex flex-col p-4 md:p-6">
-            {/* ── DRAFTING SHEET CONTAINER ── */}
-            <div className="relative flex flex-col border border-border/60 bg-background/40 overflow-hidden rounded-md">
-
-                {/* Grid overlay */}
-                <div
-                    className="absolute inset-0 opacity-[0.025] pointer-events-none"
-                    style={{
-                        backgroundImage: `
-                            linear-gradient(oklch(1 0 0 / 1) 1px, transparent 1px),
-                            linear-gradient(90deg, oklch(1 0 0 / 1) 1px, transparent 1px)
-                        `,
-                        backgroundSize: "40px 40px",
-                    }}
-                />
-
-                {/* Registration marks */}
-                {[
-                    "top-3 left-3 border-t border-l",
-                    "top-3 right-3 border-t border-r",
-                    "bottom-3 left-3 border-b border-l",
-                    "bottom-3 right-3 border-b border-r",
-                ].map((pos) => (
-                    <div
-                        key={pos}
-                        className={`absolute ${pos} size-2.5 border-primary/30 pointer-events-none`}
-                    />
-                ))}
-
-                {/* ── HEADER ── */}
-                <div className="relative shrink-0 border-b border-border/60 bg-sidebar/90">
-                    {/* Top metadata bar */}
-                    <div className="h-8 border-b border-border/40 flex items-center px-4 gap-3 font-mono text-[9.5px] tracking-wide text-muted-foreground/70">
-                        <span className="text-foreground/50">PROJECT</span>
-                        <span className="text-foreground/80 uppercase truncate max-w-[200px]">
-                            {projectData?.data?.name || 'Untitled'}
-                        </span>
-                        <span className="w-px h-2.5 bg-border" />
-                        <span className="hidden sm:inline">SCALE 1:1</span>
-                        <span className="w-px h-2.5 bg-border hidden sm:inline" />
-                        <span className="hidden sm:inline">REV A</span>
-                        <span className="w-px h-2.5 bg-border hidden sm:inline" />
-                        <span className="hidden md:inline-flex items-center gap-1.5 text-primary/80">
-                            <Radio className="size-2.5" />
-                            LIVE
-                        </span>
-
-                        <div className="ml-auto flex items-center gap-4">
-                            {/* Progress instrument */}
-                            <div className="hidden sm:flex items-center gap-2">
-                                <Activity className="size-2.5 text-muted-foreground/50" />
-                                <span className="text-[9px] tabular-nums">{progressPct}% COMPLETE</span>
-                                <div className="w-16 h-1 bg-border/60 overflow-hidden rounded-full">
-                                    <div
-                                        className="h-full bg-primary/60 transition-all duration-500 rounded-full"
-                                        style={{ width: `${progressPct}%` }}
-                                    />
-                                </div>
-                            </div>
-                            <span className="text-muted-foreground/40 text-[8px]">
-                                {workspaceSlug}/{projectSlug}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Main header content */}
-                    <div className="px-4 py-3 flex items-center justify-between">
-                        <div className="flex items-baseline gap-3">
-                            <div className="inline-flex items-center gap-3 text-[10px] font-mono tracking-[0.16em] text-muted-foreground/50 uppercase">
-                                <span className="w-4 h-px bg-border" />
-                                Board
-                                <span className="w-4 h-px bg-border" />
-                            </div>
-                            <h1 className="text-lg font-semibold tracking-tight text-foreground/90">
-                                {projectData?.data?.name || 'Project'}
-                            </h1>
-                            <span className="text-[10px] font-mono text-muted-foreground/40 tabular-nums hidden sm:inline">
-                                {totalIssues} issues
-                            </span>
-                        </div>
-
-                        {/* Presence instrument cluster */}
-                        <div className="flex items-center gap-3">
-                            {onlineUsers && onlineUsers.length > 0 && (
-                                <div className="flex items-center gap-2 px-2.5 py-1.5 border border-border/50 bg-background/60 rounded">
-                                    <div className="flex -space-x-1.5">
-                                        {onlineUsers.slice(0, 4).map((u) => (
-                                            <img
-                                                key={u.id}
-                                                src={u.img}
-                                                alt={u.username}
-                                                className="size-5 rounded-full ring-1 ring-background object-cover"
-                                            />
-                                        ))}
-                                        {onlineUsers.length > 4 && (
-                                            <span className="size-5 rounded-full bg-border/80 ring-1 ring-background flex items-center justify-center text-[8px] font-mono text-foreground/60">
-                                                +{onlineUsers.length - 4}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <span className="text-[9.5px] font-mono text-muted-foreground/60 tracking-wide">
-                                        {onlineUsers.length} ACTIVE
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
+        <div className="flex flex-col gap-4">
+            {/* Header: project, progress, who is here, follow a person's line, primary action */}
+            <header className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <div className="min-w-0">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground truncate">
+                        {projectData?.data?.name || 'Project'}
+                    </h1>
+                    <p className="text-[13px] text-muted-foreground tabular-nums">
+                        {totalIssues} {totalIssues === 1 ? 'issue' : 'issues'}, {doneCount} done
+                    </p>
                 </div>
 
-                {/* ── KANBAN BOARD ── */}
-                <div className="relative">
-                    <DragDropProvider
-                        onDragStart={handleDragStart}
-                        onDragEnd={handleDragEnd}
-                        onDragMove={handleDragMove}
-                    >
-                        <div className="flex gap-px bg-border/60 overflow-x-auto">
-                            {columns.map((column) => {
-                                const columnIssues = issuesByStatus[column.id] ?? EMPTY_ISSUES;
-                                return (
-                                    <div
-                                        key={column.id}
-                                        className="flex-1 min-w-[220px] max-w-[25%] bg-background/40 flex flex-col"
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 ml-auto">
+                    {people.length > 0 && (
+                        <div className="flex items-center gap-2" role="group" aria-label="Follow a person's issues">
+                            <span className="text-[13px] text-muted-foreground">Follow</span>
+                            <div className="flex items-center gap-1">
+                                {people.map((person) => {
+                                    const active = followUserId === person.id;
+                                    return (
+                                        <button
+                                            key={person.id}
+                                            onClick={() => setFollowUserId(active ? null : person.id)}
+                                            aria-pressed={active}
+                                            title={active ? `Stop following ${person.name}` : `Follow ${person.name}`}
+                                            className={`rounded-full p-0.5 border transition-colors ${active ? 'border-foreground' : 'border-transparent hover:border-border'}`}
+                                        >
+                                            <Avatar name={person.name} size={24} />
+                                        </button>
+                                    );
+                                })}
+                                {followUserId && (
+                                    <button
+                                        onClick={() => setFollowUserId(null)}
+                                        className="ml-1 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"
                                     >
-
-                                        <div className="p-2 space-y-1.5">
-                                            <KanbanColumn
-                                                column={column}
-                                                issues={columnIssues}
-                                                workspaceId={workspaceData?.data?.id!}
-                                                projectId={projectData?.data?.id!}
-                                                yourRole={workspaceData?.data?.yourRole}
-                                            />
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                        <X className="size-3.5" strokeWidth={1.8} />
+                                        Clear
+                                    </button>
+                                )}
+                            </div>
                         </div>
+                    )}
 
-                        {/* Remote cursors + drag ghosts (isolated: their updates never re-render the board) */}
-                        <LiveCollaboration
-                            projectId={projectData?.data?.id}
-                            onlineUsers={onlineUsers}
-                            issues={issues}
-                        />
-
-                        {/* Local drag overlay */}
-                        <DragOverlay>
-                            {activeIssue ? (
-                                <div className="relative opacity-100 rotate-1 scale-[1.02] transition-transform shadow-lg cursor-grabbing ring-1 ring-primary/40">
-                                    <div className="absolute -top-6 left-0 right-0 flex justify-center">
-                                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-primary text-primary-foreground text-[9px] font-mono tracking-wider uppercase">
-                                            Moving
-                                        </span>
-                                    </div>
-                                    <IssueCard
-                                        id={activeIssue.id}
-                                        title={activeIssue.title}
-                                        description={activeIssue.description}
-                                        status={activeIssue.status}
-                                        priority={activeIssue.priority}
-                                        dueDate={activeIssue.dueDate}
-                                        assignedTo={activeIssue.assignee}
-                                        index={0}
+                    {onlineUsers.length > 0 && (
+                        <div className="flex items-center gap-2" aria-label={`${onlineUsers.length} online`}>
+                            <div className="flex -space-x-1.5">
+                                {onlineUsers.slice(0, 4).map((u) => (
+                                    <img
+                                        key={u.socketId}
+                                        src={u.img}
+                                        alt={u.username}
+                                        title={u.username}
+                                        referrerPolicy="no-referrer"
+                                        className="size-6 rounded-full ring-2 ring-background object-cover bg-muted"
                                     />
-                                </div>
-                            ) : null}
-                        </DragOverlay>
-                    </DragDropProvider>
-                </div>
+                                ))}
+                                {onlineUsers.length > 4 && (
+                                    <span className="size-6 rounded-full bg-muted ring-2 ring-background inline-flex items-center justify-center text-[11px] font-medium text-foreground">
+                                        +{onlineUsers.length - 4}
+                                    </span>
+                                )}
+                            </div>
+                            <span className="text-[13px] text-muted-foreground">{onlineUsers.length} online</span>
+                        </div>
+                    )}
 
-                {/* ── BOTTOM RULER ── */}
-                <div className="relative shrink-0 h-6 border-t border-border/40 bg-sidebar/30 flex items-center px-4 gap-1 overflow-hidden">
-                    <span className="text-[8px] font-mono text-muted-foreground/30 tracking-widest">0</span>
-                    {Array.from({ length: 30 }).map((_, i) => {
-                        const tickPct = (i / 29) * 100;
-                        const isPastProgress = tickPct <= progressPct;
-                        return (
-                            <div key={i} className="flex-1 flex justify-center">
-                                <div
-                                    className={isPastProgress ? "bg-primary/70" : "bg-border/40"}
-                                    style={{
-                                        width: "1px",
-                                        height: i % 10 === 0 ? "10px" : i % 5 === 0 ? "6px" : "3px",
-                                    }}
+                    {canCreate && (
+                        <button
+                            onClick={() => setCreateStatus('TODO')}
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary text-primary-foreground text-[13px] font-semibold hover:brightness-110 transition"
+                        >
+                            <Plus className="size-4" strokeWidth={2} />
+                            New issue
+                        </button>
+                    )}
+                </div>
+            </header>
+
+            {/* Board */}
+            <div className="relative">
+                <DragDropProvider
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                    onDragMove={handleDragMove}
+                >
+                    <div className="grid grid-cols-[repeat(4,minmax(240px,1fr))] gap-px bg-border overflow-x-auto border border-border rounded-md">
+                        {columns.map((column) => (
+                            <div key={column.id} className="bg-background flex flex-col">
+                                <KanbanColumn
+                                    column={column}
+                                    issues={issuesByStatus[column.id] ?? EMPTY_ISSUES}
+                                    yourRole={workspaceData?.data?.yourRole}
+                                    onCreate={setCreateStatus}
+                                    followUserId={followUserId}
                                 />
                             </div>
-                        );
-                    })}
-                    <span className="text-[8px] font-mono text-muted-foreground/30 tracking-widest">100</span>
-                    <span className="ml-2 text-[8px] font-mono text-primary/70 tracking-widest tabular-nums">
-                        {progressPct}%
-                    </span>
-                </div>
+                        ))}
+                    </div>
+
+                    {/* Remote cursors + drag ghosts (isolated: their updates never re-render the board) */}
+                    <LiveCollaboration
+                        projectId={projectData?.data?.id}
+                        onlineUsers={onlineUsers}
+                        issues={issues}
+                    />
+
+                    {/* Local drag overlay */}
+                    <DragOverlay>
+                        {activeIssue ? (
+                            <div className="cursor-grabbing shadow-[0_10px_24px_-6px_rgb(0_0_0/0.35)] ring-1 ring-line-cobalt rounded-md">
+                                <IssueCard
+                                    id={activeIssue.id}
+                                    title={activeIssue.title}
+                                    description={activeIssue.description}
+                                    status={activeIssue.status}
+                                    priority={activeIssue.priority}
+                                    dueDate={activeIssue.dueDate}
+                                    assignedTo={activeIssue.assignee}
+                                    index={0}
+                                />
+                            </div>
+                        ) : null}
+                    </DragOverlay>
+                </DragDropProvider>
             </div>
+
+            {createStatus && (
+                <CreateIssueModal
+                    workspaceId={workspaceData?.data?.id!}
+                    projectId={projectData?.data?.id!}
+                    status={createStatus}
+                    setIsCreateModalOpen={(open) => {
+                        const isOpen = typeof open === 'function' ? open(true) : open;
+                        if (!isOpen) setCreateStatus(null);
+                    }}
+                />
+            )}
         </div>
     )
 }

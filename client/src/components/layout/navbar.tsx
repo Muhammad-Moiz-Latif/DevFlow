@@ -8,9 +8,10 @@ import { useAuthStore } from "../../stores/auth-store";
 import { Logout } from "../../features/auth/api/logout";
 import { errorToast, successToast } from "../ui/CustomToasts";
 import { useNavigate } from "react-router";
-import { LogOut, ChevronRight } from "lucide-react";
+import { LogOut } from "lucide-react";
 import SearchDropdown from "../ui/SearchDropdown";
 import { useDebounce } from "../hooks/useDebouce";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
     const [isDropdownActive, setIsDropDownActive] = useState(false);
@@ -45,21 +46,21 @@ export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
     };
 
     return (
-        <nav className={`fixed top-0 right-0 z-50 h-15.25 bg-background/80 backdrop-blur-md border-b border-border/60 transition-all duration-300 ${isRetracted ? "left-24" : "left-56"}`}>
+        <nav className={`fixed top-0 right-0 z-30 h-14 bg-background border-b border-border transition-[left] duration-200 ease-out ${isRetracted ? "left-20" : "left-56"}`}>
             <div className="h-full px-6 flex items-center justify-between">
                 {/* Search Actions */}
                 <div className="relative flex-1 max-w-xs">
                     {/* Search Bar */}
                     <div className="relative group">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground/60 group-focus-within:text-primary/80 transition-colors" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground group-focus-within:text-foreground transition-colors" />
                         <input
                             type="text"
                             value={searchValue}
                             placeholder="Search issues..."
                             onChange={handleSearch}
-                            className="w-full h-10 pl-9 pr-3 rounded-md bg-surface border border-border/60 text-[13px] placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all hover:border-border"
+                            className="w-full h-9 pl-9 pr-12 rounded-md bg-surface border border-input text-[13px] text-foreground focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring transition-colors"
                         />
-                        <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground/40 bg-border/30 px-1.5 py-0.5 rounded border border-border/40">
+                        <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted-foreground px-1.5 py-0.5 rounded border border-border">
                             ⌘K
                         </kbd>
                     </div>
@@ -78,13 +79,12 @@ export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
                     <div className="relative">
                         <button
                             onClick={() => setIsDropDownActive((prev) => !prev)}
-                            className="relative p-2 hover:bg-surface/70 hover:cursor-pointer transition-all rounded-md text-muted-foreground/70 hover:text-foreground group"
+                            aria-label="Notifications"
+                            className="relative size-9 inline-flex items-center justify-center hover:bg-accent transition-colors rounded-md text-muted-foreground hover:text-foreground"
                         >
                             <Bell className="size-5" strokeWidth={1.8} />
                             {unreadNotifications.length > 0 && (
-                                <div className="absolute -top-0.5 -right-0.5 size-2.5 bg-primary rounded-full flex justify-center items-center">
-                                    <span className="absolute size-full animate-ping bg-primary rounded-full" />
-                                </div>
+                                <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-line-scarlet ring-2 ring-background" />
                             )}
                         </button>
                         {isDropdownActive && (
@@ -94,16 +94,19 @@ export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
                         )}
                     </div>
 
+                    <ThemeToggle />
+
                     {/* Divider */}
-                    <div className="w-px h-5 bg-border/40 mx-1" />
+                    <div className="w-px h-5 bg-border mx-1" />
 
                     {/* User Avatar with Dropdown */}
                     <div className="relative">
                         <button
                             onClick={() => setIsUserDropdownActive((prev) => !prev)}
-                            className="p-1 hover:bg-surface/70 transition-colors rounded-md"
+                            aria-label="Account menu"
+                            className="p-1 hover:bg-accent transition-colors rounded-md"
                         >
-                            <div className="size-7 rounded-full bg-linear-to-br from-primary/20 to-primary/10 border border-border/60 flex items-center justify-center hover:border-primary/40 transition-colors overflow-hidden">
+                            <div className="size-7 rounded-full bg-secondary border border-border flex items-center justify-center overflow-hidden">
                                 {user?.image && !imageError ? (
                                     <img
                                         src={user.image}
@@ -121,29 +124,27 @@ export const Navbar = ({ isRetracted }: { isRetracted: boolean }) => {
                         {/* User Dropdown */}
                         {isUserDropdownActive && (
                             <div className="absolute right-0 top-full mt-2 z-60 min-w-[220px]">
-                                <div className="bg-surface/95 backdrop-blur-md border border-border/60 rounded-lg shadow-lg overflow-hidden">
+                                <div className="bg-popover text-popover-foreground border border-border rounded-md shadow-[0_6px_16px_-4px_rgb(0_0_0/0.25)] overflow-hidden">
                                     {/* User Info */}
-                                    <div className="px-4 py-3 border-b border-border/40">
+                                    <div className="px-4 py-3 border-b border-border">
                                         <p className="text-sm font-medium text-foreground truncate">
                                             {user?.username || "User"}
                                         </p>
-                                        <p className="text-xs text-muted-foreground/70 truncate">
+                                        <p className="text-xs text-muted-foreground truncate">
                                             {user?.email || "user@example.com"}
                                         </p>
                                     </div>
 
                                     {/* Divider */}
-                                    <div className="w-full h-px bg-border/40" />
-
+                                    
                                     {/* Logout Button */}
                                     <button
                                         onClick={handleLogout}
-                                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all group"
+                                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                                     >
-                                        <LogOut className="size-4 flex-shrink-0 group-hover:scale-105 transition-transform" strokeWidth={1.8} />
+                                        <LogOut className="size-4 shrink-0" strokeWidth={1.8} />
                                         <span className="truncate">Sign out</span>
-                                        <ChevronRight className="size-3.5 ml-auto opacity-50 group-hover:opacity-100 transition-opacity" strokeWidth={1.5} />
-                                    </button>
+                                                                            </button>
                                 </div>
                             </div>
                         )}
