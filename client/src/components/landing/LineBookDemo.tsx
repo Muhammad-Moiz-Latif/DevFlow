@@ -45,6 +45,8 @@ export function LineBookDemo() {
     const [follow, setFollow] = useState<string | null>(null);
     const [moved, setMoved] = useState<string | null>(null);
     const [caption, setCaption] = useState("Click a card to move it forward. Click a person to follow their issues.");
+    // The timer-driven teammate must not talk over a screen reader: only the visitor's own moves are announced.
+    const [announce, setAnnounce] = useState(false);
     const cardsRef = useRef(cards);
     cardsRef.current = cards;
     const demoStep = useRef(0);
@@ -59,6 +61,7 @@ export function LineBookDemo() {
         if (!card) return;
         setCards((all) => all.map((c) => (c.id === id ? { ...c, stage: to } : c)));
         setCaption(`${who} moved "${card.title}" to ${STAGES[to].label}.`);
+        setAnnounce(who === "You");
         markMoved(id);
     }, [markMoved]);
 
@@ -97,9 +100,9 @@ export function LineBookDemo() {
                                 onClick={() => setFollow(active ? null : name)}
                                 aria-pressed={active}
                                 title={active ? `Stop following ${name}` : `Follow ${name}`}
-                                className={`rounded-full p-0.5 border transition-colors ${active ? "border-foreground" : "border-transparent hover:border-border"}`}
+                                className={`rounded-full p-1 border transition-colors ${active ? "border-foreground" : "border-transparent hover:border-border"}`}
                             >
-                                <Avatar name={name} size={26} />
+                                <Avatar name={name} size={28} />
                             </button>
                         );
                     })}
@@ -168,7 +171,7 @@ export function LineBookDemo() {
             </div>
 
             {/* What just happened, said out loud for everyone */}
-            <p className="px-4 py-2.5 border-t border-border text-[13px] text-muted-foreground h-[3.25rem] line-clamp-2" aria-live="polite">
+            <p className="px-4 py-2.5 border-t border-border text-[13px] text-muted-foreground h-[3.25rem] line-clamp-2" aria-live={announce ? "polite" : "off"}>
                 {caption}
             </p>
         </div>

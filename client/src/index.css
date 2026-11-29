@@ -39,6 +39,9 @@
     --color-sidebar-accent: var(--sidebar-accent);
     --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
+
+    /* The midnight ground used outside the rail (closing screen, auth panel): same value as the sidebar, different meaning */
+    --color-enamel: var(--sidebar);
     --color-surface: var(--surface);
     --color-surface-elevated: var(--surface-elevated);
 

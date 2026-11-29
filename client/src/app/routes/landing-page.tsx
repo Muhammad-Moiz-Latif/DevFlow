@@ -87,7 +87,7 @@ export function LandingPage() {
             </main>
 
             {/* Closing screen: always midnight enamel, call to action and footer together */}
-            <div className="dark bg-sidebar text-foreground lg:min-h-[calc(100svh-3.5rem)] flex flex-col">
+            <div className="dark bg-enamel text-foreground lg:min-h-[calc(100svh-3.5rem)] flex flex-col">
                 <section aria-labelledby="start-heading" className="flex-1 flex items-center">
                     <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-16 lg:py-8 grid gap-12 lg:grid-cols-[5fr_6fr] lg:items-center">
                         <div>

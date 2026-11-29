@@ -41,11 +41,11 @@ export function Terminus() {
                     ))}
 
                 {LINES.map((line, i) => (
-                    <circle key={line.label} cx="20" cy={line.y} r="9" strokeWidth="5" className={`route-station fill-sidebar ${line.stroke}`} style={{ "--i": i } as CSSProperties} />
+                    <circle key={line.label} cx="20" cy={line.y} r="9" strokeWidth="5" className={`route-station fill-enamel ${line.stroke}`} style={{ "--i": i } as CSSProperties} />
                 ))}
 
                 {/* The workspace: one station that every line passes into */}
-                <rect x="476" y="166" width="28" height="88" rx="14" strokeWidth="5" className="route-station fill-sidebar stroke-foreground" style={{ "--i": 6 } as CSSProperties} />
+                <rect x="476" y="166" width="28" height="88" rx="14" strokeWidth="5" className="route-station fill-enamel stroke-foreground" style={{ "--i": 6 } as CSSProperties} />
             </svg>
 
             {LINES.map((line, i) => (

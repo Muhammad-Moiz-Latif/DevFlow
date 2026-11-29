@@ -41,10 +41,10 @@ function AuthMap() {
                     ))}
                 {NETWORK.flatMap((line, i) =>
                     line.stations.map(([x, y]) => (
-                        <circle key={`${i}-${x}-${y}`} cx={x} cy={y} r="9" strokeWidth="5" className={`route-station fill-sidebar ${line.stroke}`} style={{ "--i": i + 2 } as CSSProperties} />
+                        <circle key={`${i}-${x}-${y}`} cx={x} cy={y} r="9" strokeWidth="5" className={`route-station fill-enamel ${line.stroke}`} style={{ "--i": i + 2 } as CSSProperties} />
                     )),
                 )}
-                <circle cx="284" cy="260" r="17" strokeWidth="6" className="route-station fill-sidebar stroke-foreground" style={{ "--i": 3 } as CSSProperties} />
+                <circle cx="284" cy="260" r="17" strokeWidth="6" className="route-station fill-enamel stroke-foreground" style={{ "--i": 3 } as CSSProperties} />
             </svg>
         </div>
     );
@@ -87,7 +87,7 @@ export function AuthShell({
             </div>
 
             {/* The network: always midnight enamel, a map that says something different on each screen */}
-            <aside className="dark hidden lg:flex flex-col flex-1 max-w-[46%] lg:sticky lg:top-0 lg:h-screen self-start bg-sidebar text-foreground border-l border-sidebar-border overflow-hidden">
+            <aside className="dark hidden lg:flex flex-col flex-1 max-w-[46%] lg:sticky lg:top-0 lg:h-screen self-start bg-enamel text-foreground border-l border-sidebar-border overflow-hidden">
                 <AuthMap />
                 <div className="px-14 xl:px-20 pb-14 pt-4">
                     <h2 className="text-[2rem] xl:text-[2.5rem] font-bold tracking-[-0.035em] leading-[1.05] max-w-[16ch] text-balance">{copy.title}</h2>

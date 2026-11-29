@@ -39,7 +39,7 @@ function Tile({
 }
 
 const well = "rounded-md bg-muted border border-border";
-const miniCard = "rounded-sm border border-border bg-card px-2 py-1.5 text-[12px] font-semibold truncate";
+const miniCard = "rounded-sm border border-border bg-card px-2 py-1.5 text-[12px] font-semibold leading-snug";
 
 function PresenceDemo() {
     const cols = ["To Do", "In Progress", "In Review"];
@@ -48,18 +48,18 @@ function PresenceDemo() {
             {cols.map((label, i) => (
                 <div key={label} className="flex-1 min-w-0 rounded-sm bg-background border border-border p-1.5">
                     <p className="text-[12px] font-semibold text-muted-foreground">{label}</p>
-                    <div className={`mt-1.5 ${miniCard}`}>{["Audit address form", "Payment sheet freezes", "Merge guest cart"][i]}</div>
+                    <div className={`mt-1.5 ${miniCard}`}>{["Audit form", "Payment bug", "Guest cart"][i]}</div>
                     {/* Hover the tile and Lena picks this card up */}
                     {i === 0 && (
                         <div className={`mt-1.5 ${miniCard} transition-[transform,border-color] duration-150 ease-out group-hover:-translate-y-0.5 group-hover:border-line-cobalt`}>
-                            Promo code spaces
+                            Promo codes
                         </div>
                     )}
                 </div>
             ))}
-            <Cursor name="Lena" ink="cobalt" className="left-[14%] top-[44%] animate-drift" style={{ "--dx": "70px", "--dy": "-26px", "--t": "5s" } as CSSProperties} />
-            <Cursor name="Dev" ink="scarlet" className="left-[48%] top-[22%] animate-drift" style={{ "--dx": "-54px", "--dy": "48px", "--t": "4.2s" } as CSSProperties} />
-            <Cursor name="Amara" ink="green" className="left-[76%] top-[58%] animate-drift" style={{ "--dx": "-40px", "--dy": "-34px", "--t": "6s" } as CSSProperties} />
+            <Cursor name="Lena" ink="cobalt" className="left-[6%] top-[66%] animate-drift" style={{ "--dx": "14px", "--dy": "-16px", "--t": "5s" } as CSSProperties} />
+            <Cursor name="Dev" ink="scarlet" className="left-[40%] top-[58%] animate-drift" style={{ "--dx": "10px", "--dy": "18px", "--t": "4.2s" } as CSSProperties} />
+            <Cursor name="Amara" ink="green" className="left-[72%] top-[62%] animate-drift" style={{ "--dx": "-10px", "--dy": "-20px", "--t": "6s" } as CSSProperties} />
         </div>
     );
 }
@@ -164,7 +164,7 @@ function ThemeDemo() {
                             <StatusStation status={i === 0 ? "todo" : "done"} className="size-3.5" />
                             {label}
                         </p>
-                        <div className={`mt-1.5 ${miniCard}`}>{i === 0 ? "Audit address form" : "Add Apple Pay"}</div>
+                        <div className={`mt-1.5 ${miniCard}`}>{i === 0 ? "Audit form" : "Apple Pay"}</div>
                     </div>
                 ))}
             </div>
