@@ -1,7 +1,7 @@
 // pages/NotFound.tsx
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft } from "lucide-react";
-import logo from "@/assets/logo.webp";
+import { Logo } from "../../../components/ui/Logo";
 import { ThemeToggle } from "../../../components/ui/ThemeToggle";
 
 export function NotFound() {
@@ -10,9 +10,8 @@ export function NotFound() {
     return (
         <div className="min-h-screen bg-background text-foreground flex flex-col">
             <header className="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-border">
-                <Link to="/" className="flex items-center gap-2.5">
-                    <img src={logo} alt="" className="size-7 object-contain" />
-                    <span className="text-[15px] font-semibold tracking-tight">DevFlow</span>
+                <Link to="/" aria-label="DevFlow home">
+                    <Logo />
                 </Link>
                 <ThemeToggle />
             </header>

@@ -3,7 +3,7 @@ import { Logout } from "../../features/auth/api/logout";
 import { errorToast, successToast } from "../ui/CustomToasts";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuthStore } from "../../stores/auth-store";
-import logo from '../../assets/logo.webp';
+import { Logo } from '../ui/Logo';
 import { useUserWorkspaces } from "../../features/workspace/query/useAllUserWorkspaces";
 import { ChevronLeft, LayoutDashboard, ListTodo, FolderKanban, Users, Bell, LogOut, ChevronRight, Plus } from "lucide-react";
 import { useCurrentWorkspace } from "../../features/workspace/query/useCurrentWorkspace";
@@ -59,9 +59,8 @@ export const Sidebar = ({ isRetracted: isRetractedPref, setIsRetracted, mobileOp
             {/* Brand */}
             <div className="h-14 px-4 border-b border-sidebar-border flex items-center justify-between gap-2 shrink-0">
                 {!isRetracted && (
-                    <Link to={`/w/${workspaceSlug}`} className="flex items-center gap-2.5 min-w-0">
-                        <img src={logo} alt="" className="size-7 object-contain" />
-                        <span className="text-[15px] font-semibold tracking-tight">DevFlow</span>
+                    <Link to={`/w/${workspaceSlug}`} aria-label="DevFlow home" className="min-w-0">
+                        <Logo />
                     </Link>
                 )}
                 <button

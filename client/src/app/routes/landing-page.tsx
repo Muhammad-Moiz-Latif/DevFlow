@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
-import logo from "../../assets/logo.webp";
+import { Logo } from "../../components/ui/Logo";
 import { ThemeToggle } from "../../components/ui/ThemeToggle";
 import { LineBookDemo } from "../../components/landing/LineBookDemo";
 import { RouteMap } from "../../components/landing/RouteMap";
@@ -18,9 +18,8 @@ export function LandingPage() {
             {/* Nav */}
             <header className="sticky top-0 z-30 bg-background border-b border-border">
                 <div className="max-w-[1200px] mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
-                    <Link to="/" className="flex items-center gap-2.5">
-                        <img src={logo} alt="" className="size-7 object-contain" />
-                        <span className="text-[15px] font-semibold tracking-tight">DevFlow</span>
+                    <Link to="/" aria-label="DevFlow home">
+                        <Logo />
                     </Link>
                     <nav className="flex items-center gap-1 sm:gap-2" aria-label="Account">
                         <ThemeToggle />
@@ -114,10 +113,7 @@ export function LandingPage() {
 
                 <footer className="border-t border-border">
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[13px] text-muted-foreground">
-                        <div className="flex items-center gap-2.5">
-                            <img src={logo} alt="" className="size-5 object-contain" />
-                            <span>DevFlow</span>
-                        </div>
+                        <Logo size={20} compact className="text-foreground" />
                         <p>
                             Built with React, Express, PostgreSQL, Redis and Socket.IO.{" "}
                             <a
