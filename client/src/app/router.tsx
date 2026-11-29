@@ -1,84 +1,78 @@
-import { createBrowserRouter } from "react-router";
-import { LandingPage } from "./routes/landing-page";
-import { SignupPage } from "./routes/signup";
-import { LoginPage } from "./routes/login";
-import { DashboardLayout } from "../components/layout/dashboard-layout";
-import { Dashboard } from "./routes/workspace/workspaceSlug/index";
-import { CreateWorkspacePage } from "../app/routes/create-workspace-page";
-import { VerifyEmailPage } from "./routes/verify-email";
-import { AllProjects } from "./routes/workspace/workspaceSlug/projects";
-import { KanbanBoard } from "./routes/workspace/workspaceSlug/projects/KanbanBoard";
-import { MyIssuesPage } from "./routes/workspace/workspaceSlug/myIssues";
-import { MembersPage } from "./routes/workspace/workspaceSlug/members";
-import { NotificationsPage } from "./routes/workspace/workspaceSlug/notifications";
-import { AcceptMemberInvitationModal } from "../features/auth/components/accept-workspace-invitation-modal";
-import { NotFound } from "@/features/auth/components/not-found";
+import { createBrowserRouter, type RouteObject } from "react-router";
+import { RouteFallback } from "./route-fallback";
 
+// Every route is code-split: its chunk is only downloaded when the route is visited.
+// `lazy` keeps the current page visible until the next chunk is ready (no blank flash).
+const page = <T extends Record<string, unknown>>(
+    load: () => Promise<T>,
+    name: keyof T,
+): Pick<RouteObject, 'lazy' | 'HydrateFallback'> => ({
+    lazy: async () => ({ Component: (await load())[name] as React.ComponentType }),
+    HydrateFallback: RouteFallback,
+});
 
 export const router = createBrowserRouter([
     {
         path: '/',
-        element: <LandingPage />
+        ...page(() => import("./routes/landing-page"), 'LandingPage'),
     },
     {
         path: '/login',
-        element: <LoginPage />
+        ...page(() => import("./routes/login"), 'LoginPage'),
     },
     {
         path: '/signup',
-        element: <SignupPage />
+        ...page(() => import("./routes/signup"), 'SignupPage'),
     },
     {
         path: '/verify-email',
-        element: <VerifyEmailPage />
+        ...page(() => import("./routes/verify-email"), 'VerifyEmailPage'),
     },
     {
         path: '/create-workspace',
-        element: <CreateWorkspacePage />
+        ...page(() => import("./routes/create-workspace-page"), 'CreateWorkspacePage'),
     },
     {
         path: '/accept-invitation',
-        element: <AcceptMemberInvitationModal />
+        ...page(() => import("../features/auth/components/accept-workspace-invitation-modal"), 'AcceptMemberInvitationModal'),
     },
     {
         path: '/w/:workspaceSlug',
-        element: <DashboardLayout />,
+        ...page(() => import("../components/layout/dashboard-layout"), 'DashboardLayout'),
         children: [
             {
                 index: true,
-                element: <Dashboard />
+                ...page(() => import("./routes/workspace/workspaceSlug/index"), 'Dashboard'),
             },
             {
                 path: 'projects',
                 children: [
                     {
                         index: true,
-                        element: <AllProjects />
-
+                        ...page(() => import("./routes/workspace/workspaceSlug/projects"), 'AllProjects'),
                     },
                     {
                         path: ":projectSlug",
-                        element: <KanbanBoard />
+                        ...page(() => import("./routes/workspace/workspaceSlug/projects/KanbanBoard"), 'KanbanBoard'),
                     }
                 ]
-
             },
             {
                 path: "my-issues",
-                element: <MyIssuesPage />
+                ...page(() => import("./routes/workspace/workspaceSlug/myIssues"), 'MyIssuesPage'),
             },
             {
                 path: "members",
-                element: <MembersPage />
+                ...page(() => import("./routes/workspace/workspaceSlug/members"), 'MembersPage'),
             },
             {
                 path: "notifications",
-                element: <NotificationsPage />
+                ...page(() => import("./routes/workspace/workspaceSlug/notifications"), 'NotificationsPage'),
             }
         ]
     },
     {
         path: "*",
-        element: <NotFound />
+        ...page(() => import("@/features/auth/components/not-found"), 'NotFound'),
     }
 ]);
