@@ -32,7 +32,7 @@ const EMPTY_ISSUES: IssueType[] = [];
 export const KanbanComponent = () => {
     const { projectSlug, workspaceSlug } = useParams();
     const socket = useSocket();
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     const [activeIssue, setActiveIssue] = useState<IssueType | null>(null);
     const { data: workspaceData, isPending: isWorkspacePending } = useCurrentWorkspace(workspaceSlug!);
     const { data: projectData, isPending: isProjectPending } = useCurrentProject(projectSlug!, workspaceData?.data?.id!);

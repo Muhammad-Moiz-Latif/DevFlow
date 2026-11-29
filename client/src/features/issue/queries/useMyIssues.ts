@@ -3,7 +3,7 @@ import { useAuthStore } from "../../../stores/auth-store"
 import { MyIssueApi } from "../apis/myissue";
 
 export const useMyIssues = (workspaceId: string, projectId: string) => {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     return useQuery({
         queryKey: ["my-issues", workspaceId, projectId, user?._id],
         queryFn: () => MyIssueApi(workspaceId, projectId),

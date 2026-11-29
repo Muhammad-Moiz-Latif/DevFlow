@@ -8,7 +8,7 @@ const pendingRefetch = new Map<string, ReturnType<typeof setTimeout>>();
 
 export const useUpdateIssue =(workspaceId: string, projectId: string) => {
     const queryClient = useQueryClient();
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
 
     return useMutation({
 

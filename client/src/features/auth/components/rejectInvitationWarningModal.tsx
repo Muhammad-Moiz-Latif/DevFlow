@@ -4,7 +4,7 @@ import { useAuthStore } from "../../../stores/auth-store";
 import { useNavigate } from "react-router";
 
 export const ConfirmRejectModal = ({ setWarning, data }: { setWarning: Dispatch<SetStateAction<boolean>>, data: { invitationId: string | undefined, workspaceId: string | undefined } }) => {
-    const { accessToken } = useAuthStore();
+    const accessToken = useAuthStore((state) => state.accessToken);
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
     async function handleRejection() {

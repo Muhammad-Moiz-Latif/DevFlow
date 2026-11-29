@@ -3,7 +3,7 @@ import { useAuthStore } from "../../../stores/auth-store"
 import { NotificationsApi } from "../api/NotificationsApi";
 
 export const useMyNotifications = (workspaceId: string) => {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     return useQuery({
         queryKey: ['notifications', user?._id, workspaceId],
         queryFn: () => NotificationsApi(workspaceId),

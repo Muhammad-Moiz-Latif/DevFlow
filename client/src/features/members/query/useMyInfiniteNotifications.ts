@@ -4,7 +4,7 @@ import { InfiniteNotificationsApi } from "../api/InfiniteNotificationApi";
 import type { getMyNotificationsResponseType } from "../../types";
 
 export const useMyInfiniteNotifications = (workspaceId: string) => {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
     return useInfiniteQuery({
         queryKey: ['infinitenotifications', user?._id, workspaceId],
         queryFn: ({ pageParam }) => InfiniteNotificationsApi(workspaceId, pageParam),

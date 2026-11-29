@@ -11,7 +11,7 @@ import { useMyInfiniteNotifications } from "../../features/members/query/useMyIn
 import { WorkspaceDropDown } from "../ui/WorkspaceDropdown";
 
 export const Sidebar = ({ isRetracted, setIsRetracted }: { isRetracted: boolean, setIsRetracted: Dispatch<SetStateAction<boolean>> }) => {
-    const { clearAuth } = useAuthStore();
+    const clearAuth = useAuthStore((state) => state.clearAuth);
     const { workspaceSlug } = useParams();
     const { data } = useUserWorkspaces();
     const { data: currentWorkspaceData } = useCurrentWorkspace(workspaceSlug!);

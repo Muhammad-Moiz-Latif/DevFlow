@@ -49,11 +49,11 @@ export const AcceptMemberInvitationModal = () => {
     const token = searchParams.get('token');
     const [invitationData, setInvitationData] = useState<InvitationDataType>();
     const [isLoading, setIsLoading] = useState(true);
-    const { clearAuth } = useAuthStore();
+    const clearAuth = useAuthStore((state) => state.clearAuth);
     const [isWarned, setWarning] = useState(false);
     const navigate = useNavigate();
     const { mutate, isPending } = useAcceptInvite();
-    const { accessToken } = useAuthStore();
+    const accessToken = useAuthStore((state) => state.accessToken);
 
     // Redirect logic moved into an effect — navigation is a side effect,
     // it should never happen directly in the render body.

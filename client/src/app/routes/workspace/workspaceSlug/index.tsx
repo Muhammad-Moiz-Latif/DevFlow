@@ -112,7 +112,7 @@ const getActivityMessage = (log: any): string => {
 /* -------------------------------------------------------------------------- */
 
 export function Dashboard() {
-    const { user } = useAuthStore();
+    const user = useAuthStore((state) => state.user);
 
     const { workspaceSlug } = useParams();
 
