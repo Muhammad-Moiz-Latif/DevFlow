@@ -14,6 +14,7 @@ import { router as InvitationAcceptRoutes } from './modules/invitations/accept-r
 import cookieParser from 'cookie-parser';
 import passport from 'passport';
 import { redisClient } from './redis/client';
+import { pool } from './config/db';
 import './queues/notification.queue'
 import './queues/activitylog.queue'
 import './queues/general.queue'
@@ -54,6 +55,18 @@ io.adapter(createAdapter(
     subClient
 ));
 
+
+// Lightweight health check, used by the keep-alive pinger (see .github/workflows/keepalive.yml).
+// Touches Postgres and Redis so that one ping also keeps Neon and Redis connections warm.
+app.get('/health', async (_req, res) => {
+    try {
+        await Promise.all([pool.query('SELECT 1'), redisClient.ping()]);
+        res.status(200).json({ status: 'ok' });
+    } catch (error) {
+        console.error('Health check failed:', error);
+        res.status(503).json({ status: 'unhealthy' });
+    }
+});
 
 // express middleware which parses incoming JSON data from req into json object and stored in req.body
 app.use(express.json());
