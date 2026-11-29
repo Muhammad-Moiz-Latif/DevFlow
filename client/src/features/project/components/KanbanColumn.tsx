@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { useDroppable } from "@dnd-kit/react";
 import { Plus, Layers } from "lucide-react";
 import type { IssueType, KanbanColumnType } from "../../types"
@@ -38,8 +38,15 @@ const statusColorMap: Record<string, { dot: string; border: string; bg: string }
     }
 };
 
-const KanbanColumn = ({ column, issues, workspaceId, projectId, yourRole }: KanbanColumnProps) => {
+const KanbanColumn = memo(({ column, issues, workspaceId, projectId, yourRole }: KanbanColumnProps) => {
     const [selectedIssue, setSelectedIssue] = useState<IssueType | null>(null);
+
+    // Stable handler shared by all cards (so memoized cards are not re-rendered by new closures).
+    const issuesRef = useRef(issues);
+    issuesRef.current = issues;
+    const handleSelect = useCallback((id: string) => {
+        setSelectedIssue(issuesRef.current.find((item) => item.id === id) ?? null);
+    }, []);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
     const colors = statusColorMap[column.id];
@@ -94,7 +101,7 @@ const KanbanColumn = ({ column, issues, workspaceId, projectId, yourRole }: Kanb
                                 dueDate={issue.dueDate}
                                 assignedTo={issue.assignee}
                                 index={index}
-                                onClick={() => setSelectedIssue(issue)}
+                                onSelect={handleSelect}
                             />
                         ))
                     ) : (
@@ -131,6 +138,6 @@ const KanbanColumn = ({ column, issues, workspaceId, projectId, yourRole }: Kanb
             )}
         </>
     )
-}
+});
 
 export default KanbanColumn

@@ -1,5 +1,6 @@
 import { PriorityBadge, Avatar } from "../../../components/ui/badges";
 import { useSortable } from '@dnd-kit/react/sortable';
+import { memo } from "react";
 import { Calendar } from "lucide-react";
 
 type IssuePropType = {
@@ -17,6 +18,8 @@ type IssuePropType = {
     },
     index: number,
     onClick?: () => void,
+    // Stable-callback alternative to onClick: lets a memoized parent pass the same function to every card.
+    onSelect?: (id: string) => void,
     collaborationLabel?: string,
     collaborationUsers?: Array<{
         socketId: string;
@@ -32,7 +35,7 @@ function formatDueDate(date: Date): string {
     return `${month}/${day}`;
 }
 
-const IssueCard = (props: IssuePropType) => {
+const IssueCard = memo((props: IssuePropType) => {
     const { ref, isDragging } = useSortable({
         id: props.id,
         index: props.index
@@ -45,11 +48,11 @@ const IssueCard = (props: IssuePropType) => {
             ref={ref}
             role="button"
             tabIndex={0}
-            onClick={props.onClick}
+            onClick={props.onSelect ? () => props.onSelect!(props.id) : props.onClick}
             onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    props.onClick?.();
+                    if (props.onSelect) props.onSelect(props.id); else props.onClick?.();
                 }
             }}
             style={{ touchAction: 'none' }}
@@ -85,6 +88,6 @@ const IssueCard = (props: IssuePropType) => {
             </div>
         </div>
     )
-}
+});
 
 export default IssueCard
