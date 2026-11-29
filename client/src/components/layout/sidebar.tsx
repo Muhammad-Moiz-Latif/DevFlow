@@ -3,7 +3,7 @@ import { Logout } from "../../features/auth/api/logout";
 import { errorToast, successToast } from "../ui/CustomToasts";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuthStore } from "../../stores/auth-store";
-import { Logo } from '../ui/Logo';
+import { Logo, LogoMark } from '../ui/Logo';
 import { useUserWorkspaces } from "../../features/workspace/query/useAllUserWorkspaces";
 import { ChevronLeft, LayoutDashboard, ListTodo, FolderKanban, Users, Bell, LogOut, ChevronRight, Plus } from "lucide-react";
 import { useCurrentWorkspace } from "../../features/workspace/query/useCurrentWorkspace";
@@ -57,21 +57,33 @@ export const Sidebar = ({ isRetracted: isRetractedPref, setIsRetracted, mobileOp
             aria-label="Main navigation"
         >
             {/* Brand */}
-            <div className="h-14 px-4 border-b border-sidebar-border flex items-center justify-between gap-2 shrink-0">
+            <div className={`h-14 px-4 border-b border-sidebar-border flex items-center gap-2 shrink-0 ${isRetracted ? "justify-center" : "justify-between"}`}>
+                <Link to={`/w/${workspaceSlug}`} aria-label="DevFlow home" className="min-w-0">
+                    {isRetracted ? <LogoMark size={30} /> : <Logo />}
+                </Link>
                 {!isRetracted && (
-                    <Link to={`/w/${workspaceSlug}`} aria-label="DevFlow home" className="min-w-0">
-                        <Logo />
-                    </Link>
+                    <button
+                        onClick={() => (mobileOpen ? onCloseMobile() : setIsRetracted((prev) => !prev))}
+                        className="size-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors shrink-0"
+                        aria-label="Collapse sidebar"
+                        title="Collapse sidebar"
+                    >
+                        <ChevronLeft className="size-4" strokeWidth={1.8} />
+                    </button>
                 )}
-                <button
-                    onClick={() => (mobileOpen ? onCloseMobile() : setIsRetracted((prev) => !prev))}
-                    className={`size-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors shrink-0 ${isRetracted ? "mx-auto" : ""}`}
-                    aria-label={isRetracted ? "Expand sidebar" : "Collapse sidebar"}
-                    title={isRetracted ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                    {isRetracted ? <ChevronRight className="size-4" strokeWidth={1.8} /> : <ChevronLeft className="size-4" strokeWidth={1.8} />}
-                </button>
             </div>
+            {isRetracted && (
+                <div className="py-2 border-b border-sidebar-border flex justify-center shrink-0">
+                    <button
+                        onClick={() => setIsRetracted((prev) => !prev)}
+                        className="size-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
+                        aria-label="Expand sidebar"
+                        title="Expand sidebar"
+                    >
+                        <ChevronRight className="size-4" strokeWidth={1.8} />
+                    </button>
+                </div>
+            )}
 
             {/* Workspace */}
             <div className="p-3 border-b border-sidebar-border">
@@ -85,9 +97,10 @@ export const Sidebar = ({ isRetracted: isRetractedPref, setIsRetracted, mobileOp
                     const hasUnread = id === 'notifications' && unreadNotifications.length > 0;
 
                     return (
-                        <button
+                        <Link
                             key={id}
-                            onClick={() => { navigate(id); onCloseMobile(); }}
+                            to={id}
+                            onClick={onCloseMobile}
                             aria-current={isActive ? "page" : undefined}
                             className={`w-full flex items-center gap-3 px-3 h-9 rounded-md text-[13px] transition-colors relative ${isRetracted ? "justify-center" : ""} ${isActive
                                 ? "bg-sidebar-accent text-foreground font-semibold"
@@ -107,18 +120,19 @@ export const Sidebar = ({ isRetracted: isRetractedPref, setIsRetracted, mobileOp
                                     </span>
                                 )
                             )}
-                        </button>
+                        </Link>
                     );
                 })}
 
-                <button
+                <Link
+                    to="/create-workspace"
                     className={`w-full mt-2 flex items-center gap-3 px-3 h-9 rounded-md text-[13px] font-medium transition-colors border border-dashed border-sidebar-border text-muted-foreground hover:text-foreground hover:border-muted-foreground/60 ${isRetracted ? "justify-center" : ""}`}
-                    onClick={() => { navigate('/create-workspace'); onCloseMobile(); }}
+                    onClick={onCloseMobile}
                     title={isRetracted ? "New workspace" : undefined}
                 >
                     <Plus className="size-4 shrink-0" strokeWidth={1.8} />
                     {!isRetracted && <span className="truncate">New workspace</span>}
-                </button>
+                </Link>
             </nav>
 
             {/* Footer */}
