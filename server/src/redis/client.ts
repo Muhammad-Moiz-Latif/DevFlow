@@ -11,6 +11,8 @@ const redisOptions = {
     enableReadyCheck: false,
 } as const
 
+// NOTE: no `commandTimeout` here. This client is shared with the Socket.IO Redis adapter (via duplicate()),
+// whose internal commands don't handle timeout rejections. The health check bounds its own wait instead.
 export const redisClient = redisUrl
     ? new Redis(redisUrl, redisOptions)
     : new Redis({ host: redisHost, port: redisPort, ...redisOptions })
@@ -34,3 +36,11 @@ export const redisConnection: ConnectionOptions = redisUrl
         port: redisPort,
         ...redisOptions,
     }
+
+// Connection for queue *producers* used by the API (queue.add). Unlike workers, producers don't need
+// infinite retries, so a Redis outage surfaces as a quick error instead of a hung request.
+export const queueConnection: ConnectionOptions = {
+    ...redisConnection,
+    maxRetriesPerRequest: 2,
+    commandTimeout: 5000,
+}

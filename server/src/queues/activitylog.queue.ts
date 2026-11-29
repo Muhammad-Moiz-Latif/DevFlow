@@ -1,8 +1,9 @@
 import { Queue } from "bullmq";
-import { redisConnection } from "../redis/client";
+import { failFast } from "./fail-fast";
+import { queueConnection } from "../redis/client";
 
-export const activityLogQueue = new Queue('activity-log', {
-    connection: redisConnection,
+export const activityLogQueue = failFast(new Queue('activity-log', {
+    connection: queueConnection,
     defaultJobOptions: {
         attempts: 3,
         removeOnComplete: true,
@@ -11,6 +12,6 @@ export const activityLogQueue = new Queue('activity-log', {
             type: 'custom'
         }
     }
-});
+}));
 
 console.log('Activity log queue initialized');

@@ -67,7 +67,11 @@ io.adapter(createAdapter(
 // Touches Postgres and Redis so that one ping also keeps Neon and Redis connections warm.
 app.get('/health', async (_req, res) => {
     try {
-        await Promise.all([pool.query('SELECT 1'), redisClient.ping()]);
+        // Bounded so an unreachable dependency reports unhealthy quickly instead of hanging the probe.
+        await Promise.race([
+            Promise.all([pool.query('SELECT 1'), redisClient.ping()]),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('health check timed out')), 8000)),
+        ]);
         res.status(200).json({ status: 'ok' });
     } catch (error) {
         console.error('Health check failed:', error);
