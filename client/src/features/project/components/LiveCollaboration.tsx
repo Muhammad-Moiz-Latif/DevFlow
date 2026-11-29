@@ -91,14 +91,12 @@ export const LiveCollaboration = memo(({ projectId, onlineUsers, issues }: Props
                         transform: 'translate(-50%, -50%)'
                     }}
                 >
-                    <div className="mb-2 inline-flex items-center gap-2 border border-primary/40 bg-background px-2.5 py-1 text-[10px] font-mono font-medium text-primary">
+                    <div className="mb-2 inline-flex items-center gap-2 border border-primary/40 bg-background px-2.5 py-1 text-[12px] font-semibold text-primary">
                         <span
                             className="size-3 rounded-full bg-cover bg-center ring-1 ring-primary/20"
                             style={{ backgroundImage: `url(${ghost.img})` }}
                         />
-                        {ghost.username}
-                        <span className="text-primary/50">·</span>
-                        <span className="text-[9px] uppercase tracking-wider">Dragging</span>
+                        {ghost.username} is dragging
                     </div>
                     <div className="scale-[0.92] opacity-90 shadow-md ring-1 ring-primary/30">
                         <IssueCard

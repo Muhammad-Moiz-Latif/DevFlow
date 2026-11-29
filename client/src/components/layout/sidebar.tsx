@@ -102,7 +102,7 @@ export const Sidebar = ({ isRetracted: isRetractedPref, setIsRetracted, mobileOp
                                 isRetracted ? (
                                     <span className="absolute top-1.5 right-3 size-2 rounded-full bg-line-scarlet" />
                                 ) : (
-                                    <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-line-scarlet text-[11px] font-semibold text-white inline-flex items-center justify-center">
+                                    <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-line-scarlet text-[12px] font-semibold text-[#0b1633] inline-flex items-center justify-center">
                                         {unreadNotifications.length > 9 ? '9+' : unreadNotifications.length}
                                     </span>
                                 )

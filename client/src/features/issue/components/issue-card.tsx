@@ -67,7 +67,7 @@ export const IssueCard = ({ issue }: IssueCardProps) => {
     return (
         <>
             <article
-                className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-2.5 px-3.5 py-2.5 hover:bg-surface/30 transition-colors cursor-pointer border-l-2 border-transparent hover:border-primary/40"
+                className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-2.5 px-3.5 py-2.5 hover:bg-accent transition-colors cursor-pointer"
                 onClick={() => setIsDrawerOpen(true)}
             >
                 {/* Priority and ID */}

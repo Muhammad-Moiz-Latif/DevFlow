@@ -22,6 +22,17 @@ export const inkClasses: Record<Ink, { field: string; tint: string; border: stri
     green: { field: "bg-line-green", tint: "bg-line-green/20", border: "border-line-green", text: "text-line-green" },
 };
 
+/**
+ * Text colour for a label sitting on an ink field, chosen per theme to clear 4.5:1.
+ * Amber and green are light inks: midnight text. Cobalt and scarlet flip with the theme.
+ */
+export const inkLabel: Record<Ink, string> = {
+    scarlet: "text-white dark:text-[#0b1633]",
+    cobalt: "text-white dark:text-[#0b1633]",
+    amber: "text-[#0b1633]",
+    green: "text-[#0b1633]",
+};
+
 /* ------------------------------------------------------------------ */
 /* Priority: a rising-bars glyph (level is shape, urgent also scarlet)  */
 /* ------------------------------------------------------------------ */
@@ -120,7 +131,7 @@ export function RoleBadge({ role }: { role: "Admin" | "Member" | "Viewer" }) {
         Viewer: "bg-muted text-muted-foreground border-transparent",
     };
     return (
-        <span className={`inline-flex px-2 py-0.5 rounded-md border text-[11px] font-semibold ${styles[role]}`}>
+        <span className={`inline-flex px-2 py-0.5 rounded-md border text-[12px] font-semibold ${styles[role]}`}>
             {role}
         </span>
     );

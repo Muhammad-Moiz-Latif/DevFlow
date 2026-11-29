@@ -79,7 +79,7 @@ const IssueCard = memo((props: IssuePropType) => {
                 {props.assignedTo && <Avatar name={props.assignedTo.name} size={20} />}
             </div>
             {props.collaborationLabel && (
-                <span className="mt-2 inline-flex border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground rounded-md">
+                <span className="mt-2 inline-flex border border-border px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground rounded-md">
                     {props.collaborationLabel}
                 </span>
             )}

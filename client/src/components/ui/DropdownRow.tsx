@@ -48,7 +48,7 @@ export const DropdownRow = ({ data, setIsDropDownActive }: { data: NotificationI
                 setIsDropDownActive(false);
                 navigate(data.link);
             }}
-            className={`w-full px-4 py-3 text-left transition-colors duration-500 hover:bg-white/5 ${!data.isRead ? "bg-emerald-500/30" : "bg-transparent"
+            className={`w-full px-4 py-3 text-left transition-colors duration-300 hover:bg-accent ${!data.isRead ? "bg-primary/10" : "bg-transparent"
                 }`}
         >
             <p className="line-clamp-2 text-sm font-medium leading-5 text-foreground">

@@ -68,7 +68,7 @@ export const Navbar = ({ isRetracted, onOpenMenu }: { isRetracted: boolean, onOp
                             onChange={handleSearch}
                             className="w-full h-9 pl-9 pr-12 rounded-md bg-surface border border-input text-[13px] text-foreground focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring transition-colors"
                         />
-                        <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted-foreground px-1.5 py-0.5 rounded border border-border">
+                        <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] font-medium text-muted-foreground px-1.5 py-0.5 rounded border border-border">
                             ⌘K
                         </kbd>
                     </div>

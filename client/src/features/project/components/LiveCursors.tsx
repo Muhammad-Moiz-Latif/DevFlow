@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { inkClasses, inkFor } from "../../../components/ui/badges";
+import { inkClasses, inkFor, inkLabel } from "../../../components/ui/badges";
 
 type CursorUser = {
     id?: string;
@@ -52,7 +52,7 @@ export const LiveCursors = memo(({ combinedUsers, currentSocketId }: { combinedU
                             />
                         </svg>
 
-                        <div className={`ml-3 -mt-0.5 px-2 py-0.5 rounded-md text-[12px] font-semibold text-[#0b1633] ${inkClasses[ink].field}`}>
+                        <div className={`ml-3 -mt-0.5 px-2 py-0.5 rounded-md text-[12px] font-semibold ${inkLabel[ink]} ${inkClasses[ink].field}`}>
                             {user.username}
                         </div>
                     </div>

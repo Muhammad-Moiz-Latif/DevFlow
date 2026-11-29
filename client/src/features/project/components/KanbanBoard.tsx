@@ -95,7 +95,7 @@ export const KanbanComponent = () => {
             <div className="flex items-center justify-center h-[70vh]">
                 <div className="flex items-center gap-3 border border-border/60 bg-card/80 backdrop-blur-sm px-5 py-3.5 rounded-md shadow-sm">
                     <Loader2 className="size-4 animate-spin text-primary" />
-                    <span className="text-[12px] font-mono tracking-wide text-muted-foreground/70">
+                    <span className="text-[13px] text-muted-foreground">
                         Loading board…
                     </span>
                 </div>
@@ -232,7 +232,7 @@ export const KanbanComponent = () => {
                                     />
                                 ))}
                                 {onlineUsers.length > 4 && (
-                                    <span className="size-6 rounded-full bg-muted ring-2 ring-background inline-flex items-center justify-center text-[11px] font-medium text-foreground">
+                                    <span className="size-6 rounded-full bg-muted ring-2 ring-background inline-flex items-center justify-center text-[12px] font-medium text-foreground">
                                         +{onlineUsers.length - 4}
                                     </span>
                                 )}

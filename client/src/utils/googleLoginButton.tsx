@@ -96,8 +96,8 @@ export default function GoogleLoginButton({ label }: { label: string }) {
     if (googleMerge) return (
         <div className="h-screen w-full bg-background/80 backdrop-blur-xs flex justify-center items-center fixed inset-0 z-30">
             <div className="w-full max-w-[420px] mx-4 bg-card border border-border p-6 text-sm text-center">
-                <p className="text-[10px] font-mono tracking-[0.15em] text-muted-foreground mb-3">
-                    ACCOUNT MATCH FOUND
+                <p className="text-[13px] font-semibold text-foreground mb-3">
+                    We found your account
                 </p>
                 <p className="text-foreground/90 leading-relaxed">
                     This Google account is connected to your existing email. Would you like to link them for easier login?
