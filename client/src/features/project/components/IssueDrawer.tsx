@@ -1,4 +1,4 @@
-import { X, Calendar, Tag, MoreHorizontal, Check } from "lucide-react";
+import { X, Calendar, Tag, MoreHorizontal } from "lucide-react";
 import { useState, useEffect } from "react";
 import { PriorityBadge, StatusBadge, Avatar } from "../../../components/ui/badges";
 import type { IssueType } from "../../types";
@@ -7,6 +7,7 @@ import { useCurrentWorkspace } from "../../workspace/query/useCurrentWorkspace";
 import { useWorkspaceMembers } from "../../members/query/useWorkspaceMembers";
 import { useUpdateIssue } from "../../issue/queries/useUpdateIssue";
 import { useCurrentProject } from "../query/useCurrentProject";
+import { AssigneeMenu, PriorityMenu, UnassignedMark, toBadgePriority } from "../../../components/ui/pickers";
 
 export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () => void }) {
     const [isClosing, setIsClosing] = useState(false);
@@ -197,41 +198,50 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                             </Property>
                             <Property label="Priority">
                                 <div className="flex justify-between items-center relative">
-                                    <PriorityBadge priority={displayIssue.priority.toLowerCase() as "urgent" | "high" | "medium" | "low"} />
+                                    <PriorityBadge priority={toBadgePriority(displayIssue.priority)} />
                                     <button
-                                        onClick={() => setShowPriorityMenu(!showPriorityMenu)}
-                                        className="h-7 px-2.5 border border-border/70 text-[12px] text-muted-foreground hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
+                                        onClick={() => { setShowPriorityMenu(!showPriorityMenu); setShowMembersDrawer(false); }}
+                                        aria-haspopup="listbox"
+                                        aria-expanded={showPriorityMenu}
+                                        className="h-8 px-3 rounded-md border border-input text-[13px] font-medium text-foreground hover:bg-accent transition-colors"
                                     >
                                         Change
                                     </button>
                                     {showPriorityMenu && (
-                                        <div className="absolute right-0 top-full mt-1.5 bg-card border border-border shadow-sm z-10 w-32">
-                                            {(['URGENT', 'HIGH', 'MEDIUM', 'LOW'] as const).map((p) => (
-                                                <button
-                                                    key={p}
-                                                    onClick={() => handlePriorityChange(p)}
-                                                    className="w-full text-left px-3 py-2 text-[12px] hover:bg-surface/50 transition-colors flex items-center justify-between"
-                                                >
-                                                    {p}
-                                                    {displayIssue.priority === p && <Check className="size-3 text-primary" />}
-                                                </button>
-                                            ))}
-                                        </div>
+                                        <PriorityMenu
+                                            value={displayIssue.priority}
+                                            onSelect={handlePriorityChange}
+                                            onClose={() => setShowPriorityMenu(false)}
+                                            align="right"
+                                        />
                                     )}
                                 </div>
                             </Property>
                             <Property label="Assignee">
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-1.5">
-                                        <Avatar name={displayIssue.assignee?.name || "Unassigned"} size={20} />
-                                        <span className="text-foreground">{displayIssue.assignee?.name || "Unassigned"}</span>
+                                <div className="flex justify-between items-center relative">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        {displayIssue.assignee ? <Avatar name={displayIssue.assignee.name} size={20} /> : <UnassignedMark />}
+                                        <span className={`truncate ${displayIssue.assignee ? "text-foreground" : "text-muted-foreground"}`}>
+                                            {displayIssue.assignee?.name || "Unassigned"}
+                                        </span>
                                     </div>
                                     <button
-                                        onClick={() => setShowMembersDrawer(true)}
-                                        className="h-7 px-2.5 border border-border/70 text-[12px] text-muted-foreground hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
+                                        onClick={() => { setShowMembersDrawer(!showMembersDrawer); setShowPriorityMenu(false); }}
+                                        aria-haspopup="listbox"
+                                        aria-expanded={showMembersDrawer}
+                                        className="h-8 px-3 rounded-md border border-input text-[13px] font-medium text-foreground hover:bg-accent transition-colors shrink-0"
                                     >
                                         {displayIssue.assignee ? "Reassign" : "Assign"}
                                     </button>
+                                    {showMembersDrawer && (
+                                        <AssigneeMenu
+                                            members={workspaceMembers?.data ?? []}
+                                            value={displayIssue.assignee?.id ?? ""}
+                                            onSelect={(id) => (id === "" ? handleUnassign() : handleAssignMember(id))}
+                                            onClose={() => setShowMembersDrawer(false)}
+                                            align="right"
+                                        />
+                                    )}
                                 </div>
                             </Property>
                             <Property label="Due date">
@@ -243,12 +253,12 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                                     <div className="relative">
                                         <button
                                             onClick={() => setShowDatePicker(!showDatePicker)}
-                                            className="h-7 px-2.5 border border-border/70 text-[12px] text-muted-foreground hover:text-foreground hover:border-border hover:bg-surface/40 transition-colors"
+                                            className="h-8 px-3 rounded-md border border-input text-[13px] font-medium text-foreground hover:bg-accent transition-colors"
                                         >
                                             Update
                                         </button>
                                         {showDatePicker && (
-                                            <div className="absolute right-0 top-full mt-1.5 bg-card border border-border shadow-sm z-10 p-3 w-48">
+                                            <div className="absolute right-0 top-full mt-1.5 bg-popover border border-border rounded-md shadow-[0_8px_20px_-6px_rgb(0_0_0/0.3)] z-30 p-3 w-52">
                                                 <input
                                                     type="date"
                                                     defaultValue={issue.dueDate ? new Date(issue.dueDate).toISOString().split('T')[0] : ''}
@@ -342,59 +352,6 @@ export function IssueDrawer({ issue, onClose }: { issue: IssueType; onClose: () 
                 </div>
             </aside>
 
-            {/* Members Drawer */}
-            {showMembersDrawer && (
-                <>
-                    <div
-                        className="fixed inset-0 bg-background/60 z-50 transition-opacity"
-                        onClick={() => setShowMembersDrawer(false)}
-                    />
-                    <div className="fixed inset-0 z-50 flex items-end">
-                        <div className="bg-card border-t border-border w-full max-h-96 overflow-y-auto shadow-lg">
-                            <div className="h-9 border-b border-border bg-muted/40 flex items-center px-3.5 sticky top-0">
-                                <span className="text-[12px] text-muted-foreground ">
-                                    Assign member
-                                </span>
-                                <button
-                                    onClick={() => setShowMembersDrawer(false)}
-                                    className="ml-auto size-6 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface/60 transition-colors"
-                                >
-                                    <X className="size-3.5" strokeWidth={1.8} />
-                                </button>
-                            </div>
-                            <div className="p-3 space-y-0.5">
-                                {displayIssue.assignee && (
-                                    <button
-                                        onClick={handleUnassign}
-                                        className="w-full flex items-center justify-between px-3 py-2 text-[12px] hover:bg-surface/50 transition-colors text-muted-foreground hover:text-foreground"
-                                    >
-                                        Unassigned
-                                    </button>
-                                )}
-                                {workspaceMembers?.data && workspaceMembers.data.length > 0 ? (
-                                    workspaceMembers.data.map((member: any) => (
-                                        <button
-                                            key={member.user.id}
-                                            onClick={() => handleAssignMember(member.user.id)}
-                                            className="w-full flex items-center justify-between px-3 py-2 text-[12px] hover:bg-surface/50 transition-colors"
-                                        >
-                                            <div className="flex items-center gap-2">
-                                                <Avatar name={member.user.name} size={20} />
-                                                <span className="text-foreground">{member.user.name}</span>
-                                            </div>
-                                            {displayIssue.assignee?.id === member.user.id && <Check className="size-3 text-primary" />}
-                                        </button>
-                                    ))
-                                ) : (
-                                    <div className="px-3 py-2 text-[12px] text-muted-foreground">
-                                        No members available
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </>
-            )}
         </>
     );
 }

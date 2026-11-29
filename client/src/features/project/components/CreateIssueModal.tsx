@@ -1,9 +1,11 @@
 import { useState, type Dispatch, type SetStateAction, useRef } from "react";
-import { X, ArrowRight, Calendar, User, FileText, ChevronDown, Check, Circle } from "lucide-react";
+import { X, ArrowRight, Calendar, FileText, ChevronDown } from "lucide-react";
 import type { createIssueType } from "../../issue/apis/createissue";
 import { useCreateIssue } from "../../issue/queries/useCreateIssue";
 import { errorToast, successToast } from "../../../components/ui/CustomToasts";
 import { useWorkspaceMembers } from "../../members/query/useWorkspaceMembers";
+import { Avatar, PriorityBadge, StatusBadge } from "../../../components/ui/badges";
+import { AssigneeMenu, PriorityMenu, UnassignedMark, toBadgePriority } from "../../../components/ui/pickers";
 
 type CreateIssueModalProps = {
     workspaceId: string;
@@ -14,20 +16,12 @@ type CreateIssueModalProps = {
 
 type Priority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
-const PRIORITY_OPTIONS: { value: Priority; label: string; colorClass: string }[] = [
-    { value: "LOW", label: "Low", colorClass: "text-blue-400 fill-blue-400" },
-    { value: "MEDIUM", label: "Medium", colorClass: "text-yellow-400 fill-yellow-400" },
-    { value: "HIGH", label: "High", colorClass: "text-orange-400 fill-orange-400" },
-    { value: "URGENT", label: "Urgent", colorClass: "text-red-500 fill-red-500" },
-];
-
-const getInitials = (name: string) =>
-    name
-        .split(" ")
-        .map((part) => part[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase();
+const STATUS_TO_BADGE = {
+    TODO: "todo",
+    IN_PROGRESS: "progress",
+    IN_REVIEW: "review",
+    DONE: "done",
+} as const;
 
 const CreateIssueModal = ({
     workspaceId,
@@ -51,7 +45,6 @@ const CreateIssueModal = ({
     const { data } = useWorkspaceMembers(workspaceId);
     const members = data?.data ?? [];
 
-    const selectedPriority = PRIORITY_OPTIONS.find((p) => p.value === formData.priority)!;
     const selectedAssignee = members.find((m) => m.user.id === formData.assignee_id);
 
     const validateForm = (): boolean => {
@@ -211,9 +204,9 @@ const CreateIssueModal = ({
 
                         {/* Grid for Priority and Due Date */}
                         <div className="grid grid-cols-2 gap-3">
-                            {/* Priority Field - custom dropdown */}
+                            {/* Priority */}
                             <div className="relative">
-                                <label className="text-[12px] text-muted-foreground block mb-1">
+                                <label className="text-[13px] font-medium text-foreground block mb-1.5">
                                     Priority
                                 </label>
                                 <button
@@ -222,33 +215,20 @@ const CreateIssueModal = ({
                                         setIsPriorityOpen((prev) => !prev);
                                         setIsAssigneeOpen(false);
                                     }}
-                                    className="w-full h-9 pl-3 pr-2.5 bg-surface border border-border/60 rounded-md text-[13px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all flex items-center gap-2"
+                                    aria-haspopup="listbox"
+                                    aria-expanded={isPriorityOpen}
+                                    className="w-full h-9 px-3 bg-surface border border-input rounded-md text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring transition-colors flex items-center gap-2"
                                 >
-                                    <Circle className={`size-2.5 ${selectedPriority.colorClass} shrink-0`} strokeWidth={0} />
-                                    <span className="flex-1 text-left truncate">{selectedPriority.label}</span>
-                                    <ChevronDown className={`size-3.5 text-muted-foreground transition-transform shrink-0 ${isPriorityOpen ? 'rotate-180' : ''}`} strokeWidth={1.8} />
+                                    <PriorityBadge priority={toBadgePriority(formData.priority)} />
+                                    <ChevronDown className={`size-4 ml-auto text-muted-foreground transition-transform shrink-0 ${isPriorityOpen ? 'rotate-180' : ''}`} strokeWidth={1.8} />
                                 </button>
 
                                 {isPriorityOpen && (
-                                    <div className="absolute left-0 right-0 top-full mt-1.5 z-20 bg-surface/95 border border-border/60 rounded-md shadow-lg overflow-hidden">
-                                        {PRIORITY_OPTIONS.map((option) => (
-                                            <button
-                                                key={option.value}
-                                                type="button"
-                                                onClick={() => handlePrioritySelect(option.value)}
-                                                className={`w-full flex items-center gap-2 px-3 py-2 text-[12.5px] transition-colors ${formData.priority === option.value
-                                                    ? 'bg-primary/10 text-foreground'
-                                                    : 'text-foreground hover:bg-border/20 hover:text-foreground'
-                                                    }`}
-                                            >
-                                                <Circle className={`size-2.5 ${option.colorClass} shrink-0`} strokeWidth={0} />
-                                                <span className="flex-1 text-left">{option.label}</span>
-                                                {formData.priority === option.value && (
-                                                    <Check className="size-3 text-primary shrink-0" strokeWidth={2.5} />
-                                                )}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <PriorityMenu
+                                        value={formData.priority}
+                                        onSelect={handlePrioritySelect}
+                                        onClose={() => setIsPriorityOpen(false)}
+                                    />
                                 )}
                             </div>
 
@@ -270,9 +250,9 @@ const CreateIssueModal = ({
                             </div>
                         </div>
 
-                        {/* Assignee Field - custom dropdown */}
+                        {/* Assignee */}
                         <div className="relative">
-                            <label className="text-[12px] text-muted-foreground block mb-1">
+                            <label className="text-[13px] font-medium text-foreground block mb-1.5">
                                 Assignee
                             </label>
                             <button
@@ -281,62 +261,24 @@ const CreateIssueModal = ({
                                     setIsAssigneeOpen((prev) => !prev);
                                     setIsPriorityOpen(false);
                                 }}
-                                className="w-full h-9 pl-2.5 pr-2.5 bg-surface border border-border/60 rounded-md text-[13px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all flex items-center gap-2"
+                                aria-haspopup="listbox"
+                                aria-expanded={isAssigneeOpen}
+                                className="w-full h-9 px-3 bg-surface border border-input rounded-md text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring transition-colors flex items-center gap-2"
                             >
-                                {selectedAssignee ? (
-                                    <span className="size-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-[12px] font-semibold text-primary shrink-0">
-                                        {getInitials(selectedAssignee.user.name)}
-                                    </span>
-                                ) : (
-                                    <span className="size-5 rounded-full bg-border/30 border border-border/60 flex items-center justify-center shrink-0">
-                                        <User className="size-2.5 text-muted-foreground" strokeWidth={1.8} />
-                                    </span>
-                                )}
+                                {selectedAssignee ? <Avatar name={selectedAssignee.user.name} size={20} /> : <UnassignedMark />}
                                 <span className="flex-1 text-left truncate">
                                     {selectedAssignee?.user.name ?? "Unassigned"}
                                 </span>
-                                <ChevronDown className={`size-3.5 text-muted-foreground transition-transform shrink-0 ${isAssigneeOpen ? 'rotate-180' : ''}`} strokeWidth={1.8} />
+                                <ChevronDown className={`size-4 text-muted-foreground transition-transform shrink-0 ${isAssigneeOpen ? 'rotate-180' : ''}`} strokeWidth={1.8} />
                             </button>
 
                             {isAssigneeOpen && (
-                                <div className="absolute left-0 right-0 top-full mt-1.5 z-20 bg-surface/95 border border-border/60 rounded-md shadow-lg overflow-hidden max-h-[220px] overflow-y-auto">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleAssigneeSelect("")}
-                                        className={`w-full flex items-center gap-2.5 px-3 py-2 text-[12.5px] transition-colors ${formData.assignee_id === ""
-                                            ? 'bg-primary/10 text-foreground'
-                                            : 'text-foreground hover:bg-border/20 hover:text-foreground'
-                                            }`}
-                                    >
-                                        <span className="size-5 rounded-full bg-border/30 border border-border/60 flex items-center justify-center shrink-0">
-                                            <User className="size-2.5 text-muted-foreground" strokeWidth={1.8} />
-                                        </span>
-                                        <span className="flex-1 text-left">Unassigned</span>
-                                        {formData.assignee_id === "" && (
-                                            <Check className="size-3 text-primary shrink-0" strokeWidth={2.5} />
-                                        )}
-                                    </button>
-
-                                    {members.map((member) => (
-                                        <button
-                                            key={member.id}
-                                            type="button"
-                                            onClick={() => handleAssigneeSelect(member.user.id)}
-                                            className={`w-full flex items-center gap-2.5 px-3 py-2 text-[12.5px] transition-colors ${formData.assignee_id === member.user.id
-                                                ? 'bg-primary/10 text-foreground'
-                                                : 'text-foreground hover:bg-border/20 hover:text-foreground'
-                                                }`}
-                                        >
-                                            <span className="size-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-[12px] font-semibold text-primary shrink-0">
-                                                {getInitials(member.user.name)}
-                                            </span>
-                                            <span className="flex-1 text-left truncate">{member.user.name}</span>
-                                            {formData.assignee_id === member.user.id && (
-                                                <Check className="size-3 text-primary shrink-0" strokeWidth={2.5} />
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
+                                <AssigneeMenu
+                                    members={members}
+                                    value={formData.assignee_id}
+                                    onSelect={handleAssigneeSelect}
+                                    onClose={() => setIsAssigneeOpen(false)}
+                                />
                             )}
                         </div>
 
@@ -345,9 +287,7 @@ const CreateIssueModal = ({
                             <label className="text-[12px] text-muted-foreground block mb-1">
                                 Status
                             </label>
-                            <div className="h-9 px-3 bg-primary/5 border border-primary/20 rounded-md flex items-center text-[13px] text-primary/80 font-medium">
-                                {status.replace('_', ' ')}
-                            </div>
+                            <div className="h-9 px-3 bg-muted/50 border border-border rounded-md flex items-center"><StatusBadge status={STATUS_TO_BADGE[status]} /></div>
                         </div>
 
                         {/* Submit Button */}

@@ -1,6 +1,8 @@
 // issue-detail-drawer.tsx
-import { X, Calendar, Tag, Layers, MessageSquare, AlertCircle, ArrowLeft } from "lucide-react";
+import { X, Calendar, Tag, Layers } from "lucide-react";
 import { useAuthStore } from "../../../stores/auth-store";
+import { Avatar, PriorityBadge, StatusBadge, type Status } from "../../../components/ui/badges";
+import { toBadgePriority } from "../../../components/ui/pickers";
 
 interface IssueDetailDrawerProps {
     issue: {
@@ -24,268 +26,168 @@ interface IssueDetailDrawerProps {
     isOpen: boolean;
 }
 
-// Helper to format dates
-const formatDate = (dateString?: Date | string | null) => {
-    if (!dateString) return null;
-    const date = new Date(dateString);
-    if (Number.isNaN(date.getTime())) return null;
-    return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-    });
+const STATUS_TO_BADGE: Record<string, Status> = {
+    TODO: "todo",
+    IN_PROGRESS: "progress",
+    IN_REVIEW: "review",
+    DONE: "done",
 };
 
-const formatDateWithTime = (dateString?: Date | string | null) => {
-    if (!dateString) return null;
-    const date = new Date(dateString);
+const formatDate = (value?: Date | string | null) => {
+    if (!value) return null;
+    const date = new Date(value);
     if (Number.isNaN(date.getTime())) return null;
-    return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
+
+const formatDateTime = (value?: Date | string | null) => {
+    if (!value) return null;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return `${day} at ${time}`;
+};
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <div className="grid grid-cols-[96px_1fr] items-center gap-3 min-h-8">
+            <dt className="text-[13px] text-muted-foreground">{label}</dt>
+            <dd className="text-[13px] text-foreground min-w-0">{children}</dd>
+        </div>
+    );
+}
 
 export function IssueDetailDrawer({ issue, onClose, isOpen }: IssueDetailDrawerProps) {
     const user = useAuthStore((state) => state.user);
 
     if (!issue) return null;
 
-    const priorityColors = {
-        URGENT: 'bg-priority-urgent',
-        HIGH: 'bg-priority-high',
-        MEDIUM: 'bg-priority-medium',
-        LOW: 'bg-priority-low',
-    };
-
-    const statusColors = {
-        TODO: 'bg-status-todo',
-        IN_PROGRESS: 'bg-status-progress',
-        IN_REVIEW: 'bg-status-review',
-        DONE: 'bg-status-done',
-    };
-
-    const priorityLabels = {
-        URGENT: 'Urgent',
-        HIGH: 'High',
-        MEDIUM: 'Medium',
-        LOW: 'Low',
-    };
-
-    const statusLabels = {
-        TODO: 'To Do',
-        IN_PROGRESS: 'In Progress',
-        IN_REVIEW: 'In Review',
-        DONE: 'Done',
-    };
-
-    const priorityIcons = {
-        URGENT: <AlertCircle className="size-3.5 text-destructive" strokeWidth={2.5} />,
-        HIGH: <AlertCircle className="size-3.5 text-orange-500" strokeWidth={2} />,
-        MEDIUM: <AlertCircle className="size-3.5 text-yellow-500" strokeWidth={1.8} />,
-        LOW: <AlertCircle className="size-3.5 text-blue-400" strokeWidth={1.5} />,
-    };
+    const created = formatDateTime(issue.createdAt);
+    // Only show "Updated" when it actually differs from creation (compare the instants, not the objects).
+    const updated =
+        issue.updatedAt && issue.createdAt && new Date(issue.updatedAt).getTime() !== new Date(issue.createdAt).getTime()
+            ? formatDateTime(issue.updatedAt)
+            : null;
 
     return (
         <>
-            {/* Backdrop */}
             {isOpen && (
                 <div
                     className="fixed inset-0 bg-black/40 z-50 transition-opacity duration-300"
                     onClick={onClose}
+                    aria-hidden="true"
                 />
             )}
 
-            {/* Drawer */}
-            <div
+            <aside
+                role="dialog"
+                aria-label="Issue details"
+                aria-hidden={!isOpen}
                 className={`
-                    fixed right-0 top-0 h-full w-full sm:w-[480px] md:w-[560px] 
-                    bg-background border-l border-border shadow-2xl z-50 
+                    fixed right-0 top-0 h-full w-full sm:w-[480px] md:w-[560px] max-w-full
+                    bg-card border-l border-border shadow-2xl z-50 flex flex-col
                     transition-transform duration-300 ease-out
                     ${isOpen ? 'translate-x-0' : 'translate-x-full'}
                 `}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-border px-5 h-14 shrink-0">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <button
-                            onClick={onClose}
-                            className="p-1 hover:bg-surface rounded-md transition-colors text-muted-foreground hover:text-foreground"
-                        >
-                            <ArrowLeft className="size-4" />
-                        </button>
-                        <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="text-[12px] text-muted-foreground bg-border/40 px-2 py-0.5 rounded">
-                                {issue.key || issue.id.slice(0, 8).toUpperCase()}
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                                <span className={`size-1.5 rounded-full ${priorityColors[issue.priority]}`} />
-                                <span className={`size-1.5 rounded-full ${statusColors[issue.status]}`} />
-                            </div>
-                            {issue.order !== undefined && (
-                                <span className="text-[12px] text-muted-foreground">
-                                    #{issue.order}
-                                </span>
-                            )}
-                        </div>
-                    </div>
+                <div className="flex items-center gap-3 border-b border-border px-5 h-14 shrink-0">
+                    <span className="text-[13px] font-semibold text-foreground">Issue</span>
+                    <StatusBadge status={STATUS_TO_BADGE[issue.status]} />
                     <button
                         onClick={onClose}
-                        className="p-1.5 hover:bg-surface rounded-md transition-colors text-muted-foreground hover:text-foreground"
+                        aria-label="Close"
+                        className="ml-auto size-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                     >
-                        <X className="size-4" />
+                        <X className="size-4" strokeWidth={1.8} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="h-[calc(100%-56px)] overflow-y-auto p-5 space-y-5">
-                    {/* Title */}
-                    <div>
-                        <h2 className="text-[1.15rem] font-semibold leading-snug text-foreground">
-                            {issue.title}
-                        </h2>
-                    </div>
+                <div className="flex-1 overflow-y-auto scrollbar-thin px-5 py-5 flex flex-col gap-6">
+                    <h2 className="text-[1.15rem] font-semibold leading-snug text-foreground">
+                        {issue.title}
+                    </h2>
 
-                    {/* Metadata grid */}
-                    <div className="grid grid-cols-2 gap-3 bg-surface/30 rounded-lg p-3.5 border border-border/40">
-                        <div className="space-y-0.5">
-                            <label className="text-[12px] text-muted-foreground ">
-                                Status
-                            </label>
-                            <div className="flex items-center gap-1.5">
-                                <span className={`size-1.5 rounded-full ${statusColors[issue.status]}`} />
-                                <span className="text-[12px] font-medium capitalize">
-                                    {statusLabels[issue.status]}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="space-y-0.5">
-                            <label className="text-[12px] text-muted-foreground ">
-                                Priority
-                            </label>
-                            <div className="flex items-center gap-1.5">
-                                {priorityIcons[issue.priority]}
-                                <span className={`text-[12px] font-medium ${issue.priority === 'URGENT' ? 'text-destructive' : ''}`}>
-                                    {priorityLabels[issue.priority]}
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Assignee - using authenticated user */}
-                        <div className="space-y-0.5">
-                            <label className="text-[12px] text-muted-foreground ">
-                                Assignee
-                            </label>
-                            <div className="flex items-center gap-2">
-                                {user ? (
-                                    <>
-                                        {user.image ? (
-                                            <img
-                                                src={user.image}
-                                                alt={user.username || 'User'}
-                                                className="size-5 rounded-full object-cover shrink-0"
-                                            />
-                                        ) : (
-                                            <div className="size-5 rounded-full bg-line-cobalt/20 border border-line-cobalt flex items-center justify-center text-[12px] text-foreground shrink-0">
-                                                {user.username?.charAt(0).toUpperCase() || '?'}
-                                            </div>
-                                        )}
-                                        <span className="text-[12px] truncate">
-                                            {user.username || 'You'}
-                                        </span>
-                                    </>
-                                ) : (
-                                    <span className="text-[12px] text-muted-foreground">You</span>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="space-y-0.5">
-                            <label className="text-[12px] text-muted-foreground ">
-                                Project
-                            </label>
-                            <div className="flex items-center gap-1.5">
-                                <Layers className="size-3 text-muted-foreground" strokeWidth={1.5} />
-                                <span className="text-[12px] truncate">{issue.project?.name || 'Uncategorized'}</span>
-                            </div>
-                        </div>
-
-                        {/* Due Date */}
+                    {/* Properties */}
+                    <dl className="flex flex-col border-t border-border pt-3">
+                        <Row label="Status">
+                            <StatusBadge status={STATUS_TO_BADGE[issue.status]} />
+                        </Row>
+                        <Row label="Priority">
+                            <PriorityBadge priority={toBadgePriority(issue.priority)} />
+                        </Row>
+                        <Row label="Assignee">
+                            <span className="inline-flex items-center gap-2 min-w-0">
+                                <Avatar name={user?.username || "You"} size={20} />
+                                <span className="truncate">{user?.username || "You"}</span>
+                            </span>
+                        </Row>
+                        <Row label="Project">
+                            <span className="inline-flex items-center gap-2 min-w-0">
+                                <Layers className="size-4 text-muted-foreground shrink-0" strokeWidth={1.6} />
+                                <span className="truncate">{issue.project?.name || 'Uncategorized'}</span>
+                            </span>
+                        </Row>
                         {issue.dueDate && (
-                            <div className="col-span-2 space-y-0.5">
-                                <label className="text-[12px] text-muted-foreground ">
-                                    Due Date
-                                </label>
-                                <div className="flex items-center gap-1.5">
-                                    <Calendar className="size-3 text-muted-foreground" strokeWidth={1.5} />
-                                    <span className="text-[12px]">{formatDate(issue.dueDate)}</span>
-                                </div>
-                            </div>
+                            <Row label="Due date">
+                                <span className="inline-flex items-center gap-2 tabular-nums">
+                                    <Calendar className="size-4 text-muted-foreground" strokeWidth={1.6} />
+                                    {formatDate(issue.dueDate)}
+                                </span>
+                            </Row>
                         )}
-                    </div>
+                    </dl>
 
                     {/* Description */}
                     {issue.description && (
-                        <div className="space-y-1.5">
-                            <label className="text-[12px] text-muted-foreground flex items-center gap-2">
-                                <MessageSquare className="size-3" strokeWidth={1.5} />
-                                Description
-                            </label>
-                            <div className="bg-surface/30 border border-border/40 rounded-lg p-3.5">
-                                <p className="text-[12.5px] leading-relaxed text-foreground whitespace-pre-wrap break-words">
-                                    {issue.description}
-                                </p>
-                            </div>
-                        </div>
+                        <section className="flex flex-col gap-2">
+                            <h3 className="text-[13px] font-semibold text-foreground">Description</h3>
+                            <p className="text-[13px] leading-relaxed text-muted-foreground whitespace-pre-wrap break-words">
+                                {issue.description}
+                            </p>
+                        </section>
                     )}
 
                     {/* Labels */}
                     {issue.labels && issue.labels.length > 0 && (
-                        <div className="space-y-1.5">
-                            <label className="text-[12px] text-muted-foreground flex items-center gap-2">
-                                <Tag className="size-3" strokeWidth={1.5} />
+                        <section className="flex flex-col gap-2">
+                            <h3 className="text-[13px] font-semibold text-foreground inline-flex items-center gap-2">
+                                <Tag className="size-3.5" strokeWidth={1.6} />
                                 Labels
-                            </label>
+                            </h3>
                             <div className="flex items-center gap-1.5 flex-wrap">
                                 {issue.labels.map((label: string) => (
-                                    <span
-                                        key={label}
-                                        className="text-[12px] bg-border/30 px-2 py-0.5 rounded-md text-foreground border border-border/40"
-                                    >
+                                    <span key={label} className="text-[12px] px-2 py-0.5 rounded-md border border-border text-foreground">
                                         {label}
                                     </span>
                                 ))}
                             </div>
-                        </div>
+                        </section>
                     )}
 
-                    {/* Dates */}
-                    <div className="pt-4 border-t border-border/50">
-                        <div className="flex items-center justify-between text-[12px] text-muted-foreground ">
-                            <div className="flex items-center gap-3">
-                                <span>Issue #{issue.order || 'N/A'}</span>
-                                <span className="w-px h-2.5 bg-border/40" />
-                                <span>{issue.id.slice(0, 8).toUpperCase()}</span>
+                    {/* History: one fact per row so nothing competes for the same line */}
+                    <dl className="mt-auto flex flex-col gap-1.5 border-t border-border pt-4 text-[12px]">
+                        {created && (
+                            <div className="grid grid-cols-[96px_1fr] gap-3">
+                                <dt className="text-muted-foreground">Created</dt>
+                                <dd className="text-foreground tabular-nums">{created}</dd>
                             </div>
-                            <div className="flex items-center gap-3">
-                                {issue.createdAt && (
-                                    <span>Created {formatDateWithTime(issue.createdAt)}</span>
-                                )}
-                                {issue.updatedAt && issue.updatedAt !== issue.createdAt && (
-                                    <>
-                                        <span className="w-px h-2.5 bg-border/40" />
-                                        <span>Updated {formatDateWithTime(issue.updatedAt)}</span>
-                                    </>
-                                )}
+                        )}
+                        {updated && (
+                            <div className="grid grid-cols-[96px_1fr] gap-3">
+                                <dt className="text-muted-foreground">Updated</dt>
+                                <dd className="text-foreground tabular-nums">{updated}</dd>
                             </div>
+                        )}
+                        <div className="grid grid-cols-[96px_1fr] gap-3">
+                            <dt className="text-muted-foreground">Issue ID</dt>
+                            <dd className="text-muted-foreground tabular-nums break-all">{issue.key || issue.id}</dd>
                         </div>
-                    </div>
+                    </dl>
                 </div>
-            </div>
+            </aside>
         </>
     );
 }

@@ -73,6 +73,11 @@ const getActivityMessage = (log: any): string => {
 /* DASHBOARD                                                                  */
 /* -------------------------------------------------------------------------- */
 
+// Both lists show the latest five, at one row height, so the two panels always line up.
+const ACTIVITY_LIMIT = 5;
+
+const ROW_HEIGHT = 56; // px, shared by both lists
+
 const STAGES: { status: Status; key: string; label: string; line: string }[] = [
     { status: "todo", key: "TODO", label: "To Do", line: "bg-status-todo" },
     { status: "progress", key: "IN_PROGRESS", label: "In Progress", line: "bg-status-progress" },
@@ -112,11 +117,12 @@ export function Dashboard() {
     const greeting = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
     const workspaceName = workspaceData.data.name || "Workspace";
 
-    const topIssues = allIssues?.data?.slice(0, 5) ?? [];
+    const topIssues = allIssues?.data?.slice(0, ACTIVITY_LIMIT) ?? [];
+    const totalActivity = allActivityLogs?.data?.length ?? 0;
     const topActivities = allActivityLogs?.data
         ? [...allActivityLogs.data]
             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-            .slice(0, 6)
+            .slice(0, ACTIVITY_LIMIT)
         : [];
 
     return (
@@ -166,51 +172,54 @@ export function Dashboard() {
                 </ol>
             </section>
 
-            {/* Work + activity */}
-            <div className="grid grid-cols-1 xl:grid-cols-[1.55fr_1fr] gap-8">
-                <section aria-labelledby="assigned-heading">
-                    <div className="flex items-baseline justify-between mb-3">
-                        <h2 id="assigned-heading" className="text-[15px] font-semibold text-foreground">
-                            Assigned to you
-                            <span className="ml-2 text-[13px] font-medium text-muted-foreground tabular-nums">{metrics.total}</span>
-                        </h2>
-                        {metrics.total > 5 && (
-                            <Link
-                                to={`/w/${workspaceSlug}/my-issues`}
-                                className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline underline-offset-2"
-                            >
-                                View all
-                                <ArrowRight className="size-3.5" strokeWidth={1.8} />
-                            </Link>
-                        )}
-                    </div>
+            {/* Work + activity: two equal frames, same row height, footers on one line */}
+            <div className="grid grid-cols-1 xl:grid-cols-[1.55fr_1fr] gap-6 items-stretch">
+                <section aria-labelledby="assigned-heading" className="flex flex-col">
+                    <h2 id="assigned-heading" className="text-[15px] font-semibold text-foreground mb-3">
+                        Assigned to you
+                        <span className="ml-2 text-[13px] font-medium text-muted-foreground tabular-nums">{metrics.total}</span>
+                    </h2>
 
-                    <div className="border border-border rounded-md bg-card divide-y divide-border">
-                        {isIssuesPending ? (
-                            <PanelLoader label="Loading your issues" />
-                        ) : topIssues.length > 0 ? (
-                            topIssues.map((issue) => <IssueRow key={issue.id} issue={issue} />)
-                        ) : (
-                            <EmptyState icon={CheckCircle2} title="Nothing assigned to you" subtitle="New assignments will show up here." />
-                        )}
+                    <div className="flex flex-1 flex-col border border-border rounded-md bg-card">
+                        <div className="flex-1 divide-y divide-border" style={{ minHeight: ROW_HEIGHT * ACTIVITY_LIMIT }}>
+                            {isIssuesPending ? (
+                                <PanelLoader label="Loading your issues" />
+                            ) : topIssues.length > 0 ? (
+                                topIssues.map((issue) => <IssueRow key={issue.id} issue={issue} />)
+                            ) : (
+                                <EmptyState icon={CheckCircle2} title="Nothing assigned to you" subtitle="New assignments will show up here." />
+                            )}
+                        </div>
+                        <Link
+                            to={`/w/${workspaceSlug}/my-issues`}
+                            className="h-11 shrink-0 border-t border-border px-3.5 inline-flex items-center justify-between text-[13px] font-medium text-primary hover:bg-accent/60 transition-colors"
+                        >
+                            {metrics.total > ACTIVITY_LIMIT ? `View all ${metrics.total} issues` : "Open My Issues"}
+                            <ArrowRight className="size-4" strokeWidth={1.8} />
+                        </Link>
                     </div>
                 </section>
 
-                <section aria-labelledby="activity-heading">
-                    <div className="flex items-baseline justify-between mb-3">
-                        <h2 id="activity-heading" className="text-[15px] font-semibold text-foreground">
-                            Recent activity
-                        </h2>
-                    </div>
+                <section aria-labelledby="activity-heading" className="flex flex-col">
+                    <h2 id="activity-heading" className="text-[15px] font-semibold text-foreground mb-3">
+                        Recent activity
+                    </h2>
 
-                    <div className="border border-border rounded-md bg-card divide-y divide-border">
-                        {isActivityPending ? (
-                            <PanelLoader label="Loading activity" />
-                        ) : topActivities.length > 0 ? (
-                            topActivities.map((log, index) => <ActivityRow key={`${log.id}-${index}`} log={log} />)
-                        ) : (
-                            <EmptyState icon={Clock3} title="No activity yet" subtitle="Changes your team makes will appear here." />
-                        )}
+                    <div className="flex flex-1 flex-col border border-border rounded-md bg-card">
+                        <div className="flex-1 divide-y divide-border" style={{ minHeight: ROW_HEIGHT * ACTIVITY_LIMIT }}>
+                            {isActivityPending ? (
+                                <PanelLoader label="Loading activity" />
+                            ) : topActivities.length > 0 ? (
+                                topActivities.map((log, index) => <ActivityRow key={`${log.id}-${index}`} log={log} />)
+                            ) : (
+                                <EmptyState icon={Clock3} title="No activity yet" subtitle="Changes your team makes will appear here." />
+                            )}
+                        </div>
+                        <p className="h-11 shrink-0 border-t border-border px-3.5 inline-flex items-center text-[13px] text-muted-foreground tabular-nums">
+                            {totalActivity > topActivities.length
+                                ? `Latest ${topActivities.length} of ${totalActivity} changes`
+                                : `${totalActivity} ${totalActivity === 1 ? "change" : "changes"} in total`}
+                        </p>
                     </div>
                 </section>
             </div>
@@ -224,7 +233,7 @@ export function Dashboard() {
 
 function IssueRow({ issue }: { issue: any }) {
     return (
-        <div className="flex items-center gap-3 px-3.5 h-12 hover:bg-accent/60 transition-colors">
+        <div className="flex items-center gap-3 px-3.5 h-14 hover:bg-accent/60 transition-colors">
             <StatusStation status={mapStatus(issue.status)} />
             <span className="flex-1 min-w-0 truncate text-[13px] font-medium text-foreground">{issue.title}</span>
             <PriorityBadge priority={mapPriority(issue.priority)} compact />
