@@ -42,6 +42,8 @@ export const KanbanComponent = () => {
     const onlineUsers = useOnlinePresence(projectData?.data?.id!);
     const queryClient = useQueryClient();
     const lastDragMoveEmitAt = useRef(0);
+    const workspaceId = workspaceData?.data?.id;
+    const projectId = projectData?.data?.id;
 
     const issues: IssueType[] = issuesData?.data ?? EMPTY_ISSUES;
 
@@ -56,11 +58,15 @@ export const KanbanComponent = () => {
         if (!socket) return;
 
         const handleLiveIssueUpdate = (update_issue: MyIssueType) => {
-            queryClient.setQueryData(['all-issues', user?._id, workspaceData?.data?.id, projectData?.data?.id], (oldData: { success: boolean, message: string, data: MyIssueType[] }) => {
+            queryClient.setQueryData(['all-issues', user?._id, workspaceId, projectId], (oldData: { success: boolean, message: string, data: MyIssueType[] } | undefined) => {
+                // Nothing cached yet (still loading) -> nothing to patch, the fetch will return fresh data.
+                if (!oldData?.data) return oldData;
                 return {
                     ...oldData,
                     data: oldData.data.map((issue) => {
-                        return issue.id === update_issue.id ? update_issue : issue
+                        // The server sends the raw issue row (no joined assignee/creator/logs), so merge into the
+                        // cached issue instead of replacing it, otherwise those fields disappear from the card.
+                        return issue.id === update_issue.id ? { ...issue, ...update_issue } : issue
                     })
                 }
             });
@@ -71,7 +77,7 @@ export const KanbanComponent = () => {
         return () => {
             socket.off("update:issue", handleLiveIssueUpdate)
         }
-    }, [socket])
+    }, [socket, queryClient, user?._id, workspaceId, projectId])
 
     if (isWorkspacePending || isProjectPending || areIssuesPending) {
         return (
