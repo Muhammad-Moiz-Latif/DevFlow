@@ -9,6 +9,7 @@ export const useMyInfiniteNotifications = (workspaceId: string) => {
         queryKey: ['infinitenotifications', user?._id, workspaceId],
         queryFn: ({ pageParam }) => InfiniteNotificationsApi(workspaceId, pageParam),
         enabled: !!workspaceId,
+        staleTime: 0, // other users can change this at any time and there is no push event for it
         initialPageParam: undefined,
         getNextPageParam: (lastPage: getMyNotificationsResponseType) => {
             return lastPage.data?.nextCursor ?? undefined

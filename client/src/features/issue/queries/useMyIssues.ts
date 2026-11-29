@@ -7,6 +7,7 @@ export const useMyIssues = (workspaceId: string, projectId: string) => {
     return useQuery({
         queryKey: ["my-issues", workspaceId, projectId, user?._id],
         queryFn: () => MyIssueApi(workspaceId, projectId),
-        enabled: !!workspaceId
+        enabled: !!workspaceId,
+        staleTime: 0, // other users can change this at any time and there is no push event for it
     });
 };

@@ -8,5 +8,6 @@ export const useIssuesInCurrentProject = (workspaceId: string, projectId: string
         queryKey: ['all-issues', user?._id, workspaceId, projectId],
         queryFn: () => getAllIssuesInCurrentProject(workspaceId, projectId),
         enabled: !!workspaceId && !!projectId,
+        staleTime: 0, // other users can change this at any time and there is no push event for it
     });
 };

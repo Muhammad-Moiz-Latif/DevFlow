@@ -10,7 +10,16 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import axios from "axios";
 import { SocketProvider } from "../context/socketContext";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+    defaultOptions: {
+        queries: {
+            // Avoid refetching the same data on every mount / quick tab switch. Queries that must always be
+            // fresh on visit (board, notifications, my issues) opt out with `staleTime: 0`.
+            staleTime: 30 * 1000,
+            retry: 1,
+        },
+    },
+});
 
 export const CustomProvider = () => {
     const setAuth = useAuthStore((state) => state.setAuth)
