@@ -63,8 +63,8 @@ privateApi.interceptors.response.use(
                 return privateApi(originalRequest)
             } catch {
                 useAuthStore.getState().clearAuth();
-                // Public invitation pages must remain available to logged-out recipients.
-                if (!['/login', '/accept-invitation'].includes(window.location.pathname)) {
+                // Public pages (landing, auth, invitations) must remain available to logged-out visitors.
+                if (!['/', '/login', '/signup', '/accept-invitation'].includes(window.location.pathname)) {
                     window.location.href = '/login'
                 }
             }

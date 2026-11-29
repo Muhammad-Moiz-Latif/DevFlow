@@ -274,3 +274,141 @@
         animation: none;
     }
 }
+
+/* Route map (landing): scenes arrive in a short stagger, the sample board plays one move on a loop. */
+@keyframes stop-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes type-in {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes scene-move {
+    0%, 25% {
+        transform: translateX(0);
+    }
+
+    55%, 85% {
+        transform: translateX(calc(100% + 28px));
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+@keyframes scene-drift {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(-36px, 62px);
+    }
+}
+
+.animate-stop-in {
+    animation: stop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-type-in {
+    animation: type-in 900ms steps(13, end) 300ms both;
+}
+
+.animate-scene-move {
+    animation: scene-move 5s cubic-bezier(0.65, 0, 0.35, 1) 600ms infinite;
+}
+
+.animate-scene-drift {
+    animation: scene-drift 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-stop-in,
+    .animate-type-in,
+    .animate-scene-move,
+    .animate-scene-drift,
+    .animate-drift {
+        animation: none;
+    }
+}
+
+/* Bento and closing map (landing): tiles rise into place once, lines draw in once, cursors drift quietly. */
+@keyframes drift {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(var(--dx, 30px), var(--dy, 20px));
+    }
+}
+
+.animate-drift {
+    animation: drift var(--t, 4s) ease-in-out infinite;
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+[data-in="true"] .reveal {
+    opacity: 1;
+    transform: none;
+}
+
+.route-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1100ms cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+[data-in="true"] .route-line {
+    stroke-dashoffset: 0;
+}
+
+.route-station,
+.route-label {
+    opacity: 0;
+    transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 110ms + 500ms);
+}
+
+[data-in="true"] .route-station,
+[data-in="true"] .route-label {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .route-station,
+    .route-label {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .route-line {
+        stroke-dashoffset: 0;
+        transition: none;
+    }
+}
