@@ -29,6 +29,9 @@ const INITIAL: Card[] = [
     { id: "c6", title: "Add Apple Pay to payment methods", priority: "medium", person: "Dev Patel", stage: 3 },
 ];
 
+// Past this many cards a column folds its cards into compact rows so the board keeps its height.
+const CROWDED_AT = 3;
+
 // The demo teammate repeats this loop so something is always moving once the page has been open a moment.
 const DEMO_MOVES: { id: string; to: number }[] = [
     { id: "c3", to: 2 },
@@ -114,6 +117,7 @@ export function LineBookDemo() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
                 {STAGES.map((stage, index) => {
                     const inStage = cards.filter((card) => card.stage === index);
+                    const crowded = inStage.length > CROWDED_AT;
                     return (
                         <div key={stage.label} className="bg-background flex flex-col min-w-0">
                             <div className="relative h-9 flex items-center">
@@ -126,21 +130,34 @@ export function LineBookDemo() {
                                 <h3 className="text-[13px] font-semibold text-foreground">{stage.label}</h3>
                                 <span className="text-[12px] text-muted-foreground tabular-nums">{inStage.length}</span>
                             </div>
-                            <ul className="flex flex-col gap-2 px-2 pb-3 min-h-[200px]">
+                            {/* Fixed height: the board never changes size, so the hero stays one screen.
+                                A crowded column folds its cards into single-line rows instead of growing. */}
+                            <ul className={`flex flex-col px-2 pb-3 h-[300px] overflow-hidden ${crowded ? "gap-1.5" : "gap-2"}`}>
                                 {inStage.map((card) => (
-                                    <li key={card.id}>
+                                    <li key={card.id} className="shrink-0">
                                         <button
                                             onClick={() => advance(card.id)}
-                                            className={`w-full text-left bg-card border border-border rounded-md p-2.5 transition-[opacity,border-color] duration-200 hover:border-foreground/40 ${follow !== null && card.person !== follow ? "opacity-25" : ""} ${moved === card.id ? "animate-line-settle" : ""}`}
+                                            className={`w-full text-left bg-card border border-border rounded-md transition-[opacity,border-color] duration-200 hover:border-foreground/40 ${crowded ? "px-2 py-1.5" : "p-2.5"} ${follow !== null && card.person !== follow ? "opacity-25" : ""} ${moved === card.id ? "animate-line-settle" : ""}`}
                                             aria-label={`${card.title}, ${card.priority} priority, ${card.person}. Move to next station.`}
+                                            title={card.title}
                                         >
-                                            <span className="flex items-start justify-between gap-2">
-                                                <span className="text-[13px] font-semibold leading-snug text-foreground">{card.title}</span>
-                                                <PriorityBadge priority={card.priority} compact />
-                                            </span>
-                                            <span className="mt-2 flex items-center justify-end">
-                                                <Avatar name={card.person} size={20} />
-                                            </span>
+                                            {crowded ? (
+                                                <span className="flex items-center gap-2">
+                                                    <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">{card.title}</span>
+                                                    <PriorityBadge priority={card.priority} compact />
+                                                    <Avatar name={card.person} size={18} />
+                                                </span>
+                                            ) : (
+                                                <>
+                                                    <span className="flex items-start justify-between gap-2">
+                                                        <span className="text-[13px] font-semibold leading-snug text-foreground">{card.title}</span>
+                                                        <PriorityBadge priority={card.priority} compact />
+                                                    </span>
+                                                    <span className="mt-2 flex items-center justify-end">
+                                                        <Avatar name={card.person} size={20} />
+                                                    </span>
+                                                </>
+                                            )}
                                         </button>
                                     </li>
                                 ))}
@@ -151,7 +168,7 @@ export function LineBookDemo() {
             </div>
 
             {/* What just happened, said out loud for everyone */}
-            <p className="px-4 py-2.5 border-t border-border text-[13px] text-muted-foreground min-h-10" aria-live="polite">
+            <p className="px-4 py-2.5 border-t border-border text-[13px] text-muted-foreground h-[3.25rem] line-clamp-2" aria-live="polite">
                 {caption}
             </p>
         </div>

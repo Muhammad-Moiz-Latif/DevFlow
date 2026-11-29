@@ -70,7 +70,7 @@ export function LandingPage() {
 
             <main>
                 {/* First viewport: the promise on the left, the working legend on the right */}
-                <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-20 md:pb-24 grid gap-10 lg:gap-12 lg:grid-cols-[5fr_7fr] lg:items-center">
+                <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-20 md:pb-24 lg:py-8 lg:min-h-[calc(100svh-3.5rem)] grid gap-10 lg:gap-12 lg:grid-cols-[5fr_7fr] lg:items-center">
                     <div>
                         <h1 className="text-[clamp(2.5rem,6vw,4.25rem)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
                             Every issue has a line. Follow it.
