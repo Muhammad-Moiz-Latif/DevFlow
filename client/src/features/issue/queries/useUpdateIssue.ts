@@ -3,7 +3,10 @@ import { updateIssue } from "../apis/updateIssue";
 import { useAuthStore } from "../../../stores/auth-store";
 import type { MyIssueType } from "../../types";
 
-export const useUpdateIssue = (workspaceId: string, projectId: string) => {
+const REFETCH_DELAY_MS = 1500;
+const pendingRefetch = new Map<string, ReturnType<typeof setTimeout>>();
+
+export const useUpdateIssue =(workspaceId: string, projectId: string) => {
     const queryClient = useQueryClient();
     const { user } = useAuthStore();
 
@@ -39,8 +42,24 @@ export const useUpdateIssue = (workspaceId: string, projectId: string) => {
             }
         },
 
-        onSettled: () => {
-            queryClient.invalidateQueries({ queryKey: ['all-issues', user?._id, workspaceId, projectId] })
+        onSettled: (_data, _error, variables) => {
+            // An assignee change needs the joined `assignee` object, which only the server response has: refresh now.
+            if ('assignee_id' in variables) {
+                queryClient.invalidateQueries({ queryKey: ['all-issues', user?._id, workspaceId, projectId] });
+                return;
+            }
+
+            // The optimistic update and the socket event already put the board in the right state, so there is
+            // no need to refetch the whole board (with every issue's logs) after every single drop. Refetch once,
+            // shortly after the last change: this coalesces rapid drags into one request and gives the server's
+            // background jobs (activity log, assignee) time to finish so the refetched data includes them.
+            const key = ['all-issues', user?._id, workspaceId, projectId];
+            const timerKey = key.join('|');
+            clearTimeout(pendingRefetch.get(timerKey));
+            pendingRefetch.set(timerKey, setTimeout(() => {
+                pendingRefetch.delete(timerKey);
+                queryClient.invalidateQueries({ queryKey: key });
+            }, REFETCH_DELAY_MS));
         }
     })
 }
