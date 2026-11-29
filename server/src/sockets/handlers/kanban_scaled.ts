@@ -104,19 +104,12 @@ export const registerKanbanHandlers = (socket: Socket, io: Server) => {
 
     socket.on('join-kanban-room', async (roomId) => {
 
-        console.log('================ JOIN ================');
-
         // Optional: Pre-cleanup if they are joining a new room without explicitly leaving the old one
         const previousRoom = socket.data.currentRoom;
         if (previousRoom && previousRoom !== roomId) {
             socket.leave(previousRoom);
             await removeFromRoom(socket, io, previousRoom);
         }
-
-        console.log('INSTANCE:', process.pid);
-        console.log('SOCKET:', socket.id);
-        console.log('ROOM:', roomId);
-        console.log('USER:', socket.data.user);
 
         socket.join(roomId);
         socket.data.currentRoom = roomId;
@@ -126,31 +119,16 @@ export const registerKanbanHandlers = (socket: Socket, io: Server) => {
             socketId: socket.id
         };
 
-        console.log('ADDING PRESENCE:', user);
-
         await addToPresence(roomId, socket.id, user);
-
-        const raw = await redisClient.hgetall(`presence:${roomId}`);
-
-        console.log('REDIS PRESENCE:', raw);
 
         const users = await getRoomPresence(roomId, io);
 
-        console.log('FINAL PRESENCE:', users);
-
-        // ✅ Updated console log to map the fetchSockets array down to just the IDs
-        const currentSockets = await io.in(roomId).fetchSockets();
-        console.log('ROOM SOCKETS:', currentSockets.map(s => s.id));
-
         io.to(roomId).emit('presence:update', users);
-
-        console.log('========================================');
     });
 
     socket.on('leave-kanban-room', async (roomId) => {
         socket.leave(roomId);
         await removeFromRoom(socket, io, roomId);
-        console.log(`${socket.data.user?.username} has left kanban-room having Id: ${roomId}`);
         socket.data.currentRoom = undefined;
     });
 
